@@ -2,43 +2,57 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f6f4"><meta name="description" content="מוצאים ברים ובתי קפה שיהיו פתוחים כשתגיעו, לפי זמן נסיעה ואווירה.">
-<title>לאן יוצאים?</title><link rel="stylesheet" href="/styles.css"><link rel="icon" href="/icon.png" type="image/png">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="מוצאים ברים ובתי קפה שיהיו פתוחים כשתגיעו, לפי זמן נסיעה ואווירה.">
+<title>לאן יוצאים?</title>
+<link rel="stylesheet" href="/styles.css"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="header"><div class="header-inner"><a class="brand" href="/" aria-label="לאן יוצאים — דף הבית"><span class="brand-mark" aria-hidden="true">↗</span>לאן יוצאים<span class="accent">?</span></a><button id="privacy" class="quiet" type="button">אודות ופרטיות</button></div></header>
+<header class="header">
+ <div class="header-inner">
+  <a class="brand" href="/" aria-label="לאן יוצאים — דף הבית">
+   <svg class="brand-mark" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 17a10 10 0 1 1 20 0c0 6-10 13-10 13S7 23 7 17Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M13 17l5-5 5 5m-5-5v10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <span>לאן יוצאים?</span>
+  </a>
+  <button id="privacy" class="quiet" type="button" aria-label="אודות ופרטיות"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1" stroke-linecap="round"/></svg><span>אודות ופרטיות</span></button>
+ </div>
+</header>
 <main class="shell">
- <section class="intro" aria-labelledby="headline">
-  <div class="hero"><div class="hero-copy"><p class="kicker"><span></span> ערב טוב.</p><h1 id="headline">אז לאן יוצאים?</h1><p>מקום טוב, דרך קצרה,<br>ופתוח גם כשתגיעו.</p></div><span class="hero-credit">צילום אווירה להמחשה</span></div>
-  <form class="planner" id="searchForm">
-    <div class="planner-heading"><h2>מתכננים יציאה</h2><span class="subtle">בלי לנחש מה פתוח.</span></div>
-    <fieldset class="mode"><legend class="sr-only">נקודות יציאה</legend><div class="segmented"><label><input type="radio" name="mode" value="single" checked><span>מאותו מקום</span></label><label><input type="radio" name="mode" value="meet"><span>נפגשים באמצע</span></label></div></fieldset>
-    <div class="field"><div class="label-row"><label for="city">מאיפה יוצאים?</label><button id="locate" class="nearby" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg> המיקום שלי</button></div><select id="city" required><option value="">בחירת עיר</option></select><p id="locationInfo" class="field-note" aria-live="polite"></p></div>
-    <div class="field" id="secondField" hidden><label for="secondCity">מאיפה מגיעים החברים?</label><select id="secondCity"><option value="">בחירת עיר נוספת</option></select><p class="field-note">נחפש מקום שנמצא בטווח הנסיעה של שניכם.</p></div>
-    <div class="two-fields"><div class="field"><label for="departure">מתי יוצאים?</label><select id="departure"><option value="0">עכשיו</option><option value="30">בעוד חצי שעה</option><option value="60">בעוד שעה</option><option value="120">בעוד שעתיים</option><option value="180">בעוד 3 שעות</option><option value="custom">שעה ותאריך</option></select></div><div class="field"><label for="stay">כמה זמן נשארים?</label><select id="stay"><option value="30">חצי שעה</option><option value="60" selected>שעה</option><option value="90">שעה וחצי</option><option value="120">שעתיים</option><option value="180">3 שעות</option></select></div></div>
-    <div id="customField" class="field" hidden><label for="customDeparture">תאריך ושעה בישראל</label><input id="customDeparture" type="datetime-local"></div>
-    <fieldset><legend>מה מתחשק?</legend><div class="segmented kinds"><label><input name="kind" type="radio" value="all" checked><span>הכול</span></label><label><input name="kind" type="radio" value="bar"><span>בר</span></label><label><input name="kind" type="radio" value="cafe"><span>בית קפה</span></label></div></fieldset>
+ <div class="page-heading"><h1>מוצאים מקום לצאת אליו</h1><p>ברים ובתי קפה לפי זמן נסיעה ושעות פתיחה.</p></div>
+ <div class="workspace">
+  <aside class="planner-wrap" aria-label="הגדרות החיפוש">
+   <form class="planner" id="searchForm">
+    <div class="planner-heading"><h2>תכנון יציאה</h2></div>
+    <fieldset class="mode"><legend class="sr-only">נקודות יציאה</legend><div class="segmented mode-control"><label><input type="radio" name="mode" value="single" checked><span>ממיקום אחד</span></label><label><input type="radio" name="mode" value="meet"><span>נפגשים באמצע</span></label></div></fieldset>
+    <div class="field"><label for="city">מאיפה יוצאים?</label><div class="origin-row"><select id="city" required><option value="">בחירת עיר</option></select><button id="locate" class="icon-control" type="button" aria-label="המיקום שלי" title="המיקום שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4" stroke-linecap="round"/></svg></button></div><p id="locationInfo" class="field-note" aria-live="polite"></p></div>
+    <div class="field" id="secondField" hidden><label for="secondCity">מאיפה מגיעים החברים?</label><select id="secondCity"><option value="">בחירת עיר נוספת</option></select></div>
+    <fieldset><legend>מה מחפשים?</legend><div class="segmented kinds"><label><input name="kind" type="radio" value="all" checked><span>הכול</span></label><label><input name="kind" type="radio" value="bar"><span>ברים</span></label><label><input name="kind" type="radio" value="cafe"><span>בתי קפה</span></label></div></fieldset>
     <fieldset><legend>מקסימום זמן נסיעה</legend><div class="segmented times"><label><input name="minutes" type="radio" value="15"><span>15 דק׳</span></label><label><input name="minutes" type="radio" value="30" checked><span>30 דק׳</span></label><label><input name="minutes" type="radio" value="45"><span>45 דק׳</span></label><label><input name="minutes" type="radio" value="60"><span>שעה</span></label><label><input name="minutes" type="radio" value="90"><span>90 דק׳</span></label></div></fieldset>
-    <details class="extras"><summary>סינון אווירה ותקציב</summary><div class="two-fields"><div class="field"><label for="vibe">אווירה</label><select id="vibe"><option value="all">כל האווירות</option><option value="wine">בר יין</option><option value="cocktails">קוקטיילים</option><option value="outside">ישיבה בחוץ</option><option value="pub">פאב</option><option value="sea">ליד המים / נוף ים</option></select></div><div class="field"><label for="budget">רמת מחיר</label><select id="budget"><option value="all">ללא הגבלה</option><option value="1">₪</option><option value="2">עד ₪₪</option><option value="3">עד ₪₪₪</option></select></div></div><p class="field-note">מבוסס על מידע שפורסם על המקום.</p></details>
-    <button class="primary" id="find" type="submit"><span>בואו נמצא מקום</span><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg></button>
-  </form>
- </section>
- <section class="results" aria-labelledby="resultTitle" id="resultSection">
-  <div class="result-heading"><div><h2 id="resultTitle">המקומות שלכם</h2><p id="resultSubtitle">מה פתוח, ומה שווה את הדרך.</p></div><button id="surprise" class="secondary" type="button" hidden><span aria-hidden="true">✦</span> הפתיעו אותי</button></div>
-  <div id="filters" class="filters" hidden>
+    <div class="two-fields"><div class="field"><label for="departure">יציאה</label><select id="departure"><option value="0">עכשיו</option><option value="30">בעוד חצי שעה</option><option value="60">בעוד שעה</option><option value="120">בעוד שעתיים</option><option value="180">בעוד 3 שעות</option><option value="custom">שעה ותאריך</option></select></div><div class="field"><label for="stay">משך הבילוי</label><select id="stay"><option value="30">חצי שעה</option><option value="60" selected>שעה</option><option value="90">שעה וחצי</option><option value="120">שעתיים</option><option value="180">3 שעות</option></select></div></div>
+    <div id="customField" class="field" hidden><label for="customDeparture">תאריך ושעה בישראל</label><input id="customDeparture" type="datetime-local"></div>
+    <details class="extras"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="9" cy="17" r="2" fill="var(--surface)"/></svg> אווירה ותקציב <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 10 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="two-fields"><div class="field"><label for="vibe">אווירה</label><select id="vibe"><option value="all">כל האווירות</option><option value="wine">בר יין</option><option value="cocktails">קוקטיילים</option><option value="outside">ישיבה בחוץ</option><option value="pub">פאב</option><option value="sea">ליד המים / נוף ים</option></select></div><div class="field"><label for="budget">רמת מחיר</label><select id="budget"><option value="all">ללא הגבלה</option><option value="1">₪</option><option value="2">עד ₪₪</option><option value="3">עד ₪₪₪</option></select></div></div></details>
+    <button class="primary" id="find" type="submit"><span>חיפוש מקומות</span><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg></button>
+   </form>
+  </aside>
+  <section class="results" aria-labelledby="resultTitle" id="resultSection">
+   <div class="result-heading"><div><h2 id="resultTitle">מקומות בסביבה</h2><p id="resultSubtitle"></p></div><button id="surprise" class="secondary" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c4 0 6-10 10-10h3m-3-3 3 3-3 3m0 4 3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/></svg> הפתיעו אותי</button></div>
+   <div id="filters" class="filters" hidden>
     <label class="chip"><input type="checkbox" id="openOnly" checked><span>פתוח לאורך הבילוי</span></label>
-    <label class="chip" id="ratedWrap"><input type="checkbox" id="rated"><span>4.0 ★ ומעלה</span></label>
-    <label class="chip"><input type="checkbox" id="savedOnly"><span>♡ שמורים</span></label>
+    <label class="chip" id="ratedWrap"><input type="checkbox" id="rated"><span>דירוג 4+</span></label>
+    <label class="chip"><input type="checkbox" id="savedOnly"><span>שמורים</span></label>
     <label class="sort"><span class="sr-only">מיון</span><select id="sort"><option value="quality">הכי מתאימים</option><option value="distance">הכי קרובים</option><option value="rating">דירוג</option><option value="fair">הכי מאוזנים</option></select></label>
-  </div>
-  <div id="status" role="status" aria-live="polite" class="status"><span class="status-icon" aria-hidden="true">↗</span><div><p>איפה מתחיל הערב?</p><small>בחרו מאיפה יוצאים ונמצא אפשרויות שמתאימות לתוכנית.</small></div></div>
-  <div class="cards" id="cards"></div><div class="more-wrap" id="moreWrap" hidden><button class="secondary" id="more">עוד מקומות</button></div>
-  <p class="attribution" id="attribution" hidden></p>
- </section>
+   </div>
+   <div id="status" role="status" aria-live="polite" class="status initial-state">
+    <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 22V10l11 5 11-5v28l-11 5-11-5v-6" stroke-linejoin="round"/><path d="M24 15v28"/><circle cx="13" cy="27" r="5.5" fill="var(--surface)"/><path d="m17 31 4 4" stroke-linecap="round"/></svg></div>
+    <div><p>בחרו נקודת יציאה</p><small>החיפוש ימצא מקומות לפי זמן הנסיעה ומשך הבילוי.</small></div>
+   </div>
+   <div class="cards" id="cards"></div>
+   <div class="more-wrap" id="moreWrap" hidden><button class="secondary" id="more">הצגת מקומות נוספים</button></div>
+   <p class="attribution" id="attribution" hidden></p>
+  </section>
+ </div>
 </main>
-<footer class="footer"><span>לאן יוצאים?</span><span>לפני שיוצאים, כדאי לאמת שעות מול המקום.</span></footer>
+<footer class="footer"><span>לאן יוצאים?</span><span>שעות הפתיחה והנסיעה משוערות. מומלץ לוודא לפני היציאה.</span></footer>
 <dialog id="detail" aria-labelledby="detailName"><div id="detailContent"></div></dialog>
-<dialog id="privacyDialog" aria-labelledby="privacyTitle"><div class="detail-body"><button class="close" id="closePrivacy" aria-label="סגירה">×</button><h2 id="privacyTitle">פרטיות ומקורות</h2><p>המיקום נשלח לספקי החיפוש והמסלולים רק בחיפוש. אין חשבון משתמש; רק מזהי המקומות השמורים נשמרים בדפדפן.</p><p>זמן הנסיעה ושעות הפתיחה הם הערכות לפי נתוני הספק; לא ניתן להבטיח שהמקום פתוח או שיש שולחן פנוי. במצב OpenStreetMap חסרים דירוגים, מחירים ותמונות, וזמני הנסיעה אינם כוללים עומסי תנועה.</p><p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a></p></div></dialog>
+<dialog id="privacyDialog" aria-labelledby="privacyTitle"><div class="detail-body"><button class="close" id="closePrivacy" aria-label="סגירה">×</button><h2 id="privacyTitle">פרטיות ומקורות</h2><p>המיקום נשלח לספקי החיפוש והמסלולים רק בחיפוש. אין חשבון משתמש; רק מזהי המקומות השמורים נשמרים בדפדפן.</p><p>זמן הנסיעה ושעות הפתיחה הם הערכות לפי נתוני הספק; לא ניתן להבטיח שהמקום פתוח או שיש שולחן פנוי. במצב OpenStreetMap חסרים דירוגים ומחירים, ותמונות מוצגות רק כשהן משויכות למקום ברישיון מתאים, וזמני הנסיעה אינם כוללים עומסי תנועה.</p><p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a></p></div></dialog>
 <script src="/app.js" type="module"></script>
-</body>
-</html>
+</body></html>

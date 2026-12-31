@@ -1,3 +1,4 @@
+import {enrichCommons} from '../lib/commons.js';
 import {normalizeSearch,googleVenue,osmVenue,dedupe,distance,rank,applyVisit} from '../lib/places.js';
 const json=(res,status,data)=>{res.setHeader('Cache-Control','no-store');return res.status(status).json(data)};
 const limits=new Map();
@@ -22,7 +23,7 @@ async function google(s,key){
 async function openData(s){
  const mid=center(s),radius=Math.min(40000,s.minutes*700),pattern=s.kind==='all'?'bar|pub|cafe':s.kind==='bar'?'bar|pub':'cafe';
  const q='[out:json][timeout:14];nwr(around:'+radius+','+mid.lat+','+mid.lng+')[amenity~"^('+pattern+')$"][name];out center;';
- const response=await request(process.env.OSM_OVERPASS_URL||'https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'LaanYotzim/2.0 (local discovery)'},body:new URLSearchParams({data:q})},16000);
+ const response=await request(process.env.OSM_OVERPASS_URL||'https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','User-Agent':'LaanYotzim/2.0 (local discovery)'},body:new URLSearchParams({data:q})},14000);
  const ranked=dedupe((response.elements||[]).map(p=>osmVenue(p))).sort((a,b)=>distance(mid,a)-distance(mid,b));
  // Preserve a mix of cafes and bars and candidates with published hours in the routing shortlist.
  const sample=type=>{const a=ranked.filter(p=>p.kind===type);return [...a.filter(p=>p.rawHours).slice(0,20),...a.slice(0,24)]};
@@ -30,7 +31,7 @@ async function openData(s){
  if(!list.length)return list;
  const orig=origins(s),coords=[...orig,...list].map(p=>p.lng+','+p.lat).join(';');
  const base=(process.env.OSRM_URL||'https://router.project-osrm.org').replace(/\/$/,'');
- const routes=await request(base+'/table/v1/driving/'+coords+'?sources='+orig.map((_,i)=>i).join(';')+'&annotations=duration,distance');
+ const routes=await request(base+'/table/v1/driving/'+coords+'?sources='+orig.map((_,i)=>i).join(';')+'&annotations=duration,distance',{},11000);
  for(let i=0;i<list.length;i++)list[i].drives=orig.map((_,j)=>{const sec=routes.durations?.[j]?.[i+orig.length];return Number.isFinite(sec)?{minutes:Math.ceil(sec/60),km:routes.distances?.[j]?.[i+orig.length]/1000}:null});
  return list;
 }
@@ -42,6 +43,8 @@ export default async function handler(req,res){
  try{
   const list=key?await google(s,key):await openData(s);
   const venues=list.map(p=>applyVisit(p,s)).filter(Boolean).sort((a,b)=>(Number(b.visitStatus===true)-Number(a.visitStatus===true))||(s.secondOrigin?a.imbalance-b.imbalance:0)||rank(b)-rank(a)||a.minutes-b.minutes);
+  if(!key)await enrichCommons(venues);
+  for(const venue of venues)delete venue.commonsFile;
   return json(res,200,{venues,source:key?'Google Maps':'OpenStreetMap + OSRM',trafficAware:!!key,candidates:list.length,unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});
  }catch(e){console.error('Search provider failed',e?.message);return json(res,503,{error:'מקור המידע לא זמין כרגע. נסו שוב בעוד רגע.',source:key?'Google Maps':'OpenStreetMap + OSRM'});}
 }

@@ -43,3 +43,13 @@ test('validates departure, second origin and stay',()=>{
  assert.throws(()=>normalizeSearch({...s,secondOrigin:{lat:100,lng:34}},now));
  assert.throws(()=>normalizeSearch({...s,stay:999},now));
 });
+import {commonsFile,commonsPhoto} from '../lib/commons.js';
+test('venue imagery must be explicitly linked to a licensed Commons file',()=>{
+ assert.equal(commonsFile({wikimedia_commons:'File:My_cafe.jpg'}),'File:My cafe.jpg');
+ assert.equal(commonsFile({image:'https://commons.wikimedia.org/wiki/File:My_Cafe.jpg'}),'File:My Cafe.jpg');
+ assert.equal(commonsFile({image:'https://unknown.example/photo.jpg'}),null);
+ assert.equal(commonsFile({wikimedia_commons:'Category:Coffee shops'}),null);
+ assert.equal(commonsPhoto({thumburl:'https://upload.wikimedia.org/example.png'}),null);
+ const p=commonsPhoto({thumburl:'https://upload.wikimedia.org/example.png',descriptionurl:'https://commons.wikimedia.org/wiki/File:Example.png',extmetadata:{Artist:{value:'Example author'},LicenseShortName:{value:'CC BY-SA 4.0'},LicenseUrl:{value:'https://creativecommons.org/licenses/by-sa/4.0/'}}});
+ assert.equal(p.credits[0].name,'Example author');assert.equal(p.credits[1].name,'CC BY-SA 4.0');
+});

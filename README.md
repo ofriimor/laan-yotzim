@@ -54,10 +54,20 @@ Unit and integration tests mock external provider responses; they do not imply t
 - Atmosphere, price, and rating filters use provider fields/tags only. Unknown data is excluded if a strict filter is selected. "Surprise me" chooses among the first eight eligible venues with published hours covering the planned visit.
 - Direct menu and booking links are shown when provided. If an Ontopo URL is missing, the app links to a venue-specific Ontopo web search; no reservation or live table availability is verified.
 - OSM/OSRM remains the default with no key. Google Places/Routes can be enabled server-side via `GOOGLE_MAPS_API_KEY`; it is not committed or exposed to the client. The open data route estimate does not account for traffic or future departure time. Google fields and route queries can incur API charges.
-- Design: responsive, accessible RTL with dark mode and system type; editorial photograph generated for atmosphere only (not a real venue photo).
+- Design: responsive, accessible RTL with dark mode and system type; editorial photograph generated for atmosphere only (removed in v3).
 
 ### Design references
 - [Apple design skill](https://github.com/BDEfvox/apple-design-skill)
 - [Refactoring UI skill](https://github.com/jaywilburn/refactoring-ui-skill)
 - [Anthropic frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
 - [UI UX Pro Max design rules](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+
+## Discovery interface (v3)
+
+The generated UI UX Pro Max design system is saved in [design-system/laan-yotzim/MASTER.md](design-system/laan-yotzim/MASTER.md), with project-specific [discovery page overrides](design-system/laan-yotzim/pages/discovery.md). It was produced with the upstream engine:
+
+```sh
+python scripts/search.py "venue directory listing map search" --design-system -p "Laan Yotzim" --lang he --direction rtl --variance 3 --motion 1 --density 7 --format markdown --persist --output-dir /path/to/laan-yotzim
+```
+
+The page now uses an application shell, compact filter sidebar, list with dividers, and native details dialog. The prior generated atmospheric hero is removed entirely. In the OSM fallback, a photo is shown only for an explicitly venue-linked Wikimedia Commons file with a supported license and attribution verified via Commons imageinfo; absence/failure does not affect place search. Photos remain subject to availability. The Google photo path remains supported.
