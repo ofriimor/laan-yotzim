@@ -1,6 +1,4 @@
 const $=id=>document.getElementById(id);
-const CITIES=[['כפר יונה',32.3167,34.9333],['נתניה',32.3215,34.8532],['תל אביב',32.0853,34.7818],['הרצליה',32.1663,34.8433],['רעננה',32.1848,34.8713],['כפר סבא',32.178,34.9066],['רמת השרון',32.1394,34.839],['חדרה',32.434,34.9197],['זכרון יעקב',32.573,34.95],['חיפה',32.794,34.9896],['רמת גן',32.0684,34.8248],['פתח תקווה',32.084,34.8878],['ראשון לציון',31.973,34.7925],['רחובות',31.8928,34.8113],['ירושלים',31.7683,35.2137],['באר שבע',31.252,34.7915],['טבריה',32.7922,35.5312],['קריית שמונה',33.207,35.5697],['עפולה',32.6104,35.2879],['אילת',29.5577,34.9519],['מודיעין',31.896,35.009],['אשדוד',31.8044,34.6553],['אשקלון',31.6688,34.5743],['יקנעם',32.659,35.11],['נהריה',33.005,35.095],['בית שמש',31.747,34.989],['גבעתיים',32.07,34.81]];
-CITIES.push(['חולון',32.0167,34.7729],['בת ים',32.0238,34.7525],['הוד השרון',32.151,34.889],['פרדס חנה־כרכור',32.473,34.982],['קריית אונו',32.063,34.856],['נס ציונה',31.930,34.800],['מגידו',32.579,35.179],['ראש העין',32.096,34.956]);CITIES.sort((a,b)=>a[0].localeCompare(b[0],'he'));
 const app={gps:null,venues:[],active:null,loaded:false,visible:12,saved:new Set(),eligible:[]};
 try{app.saved=new Set(JSON.parse(localStorage.getItem('laan-yotzim:saved-ids')||'[]'))}catch{}
 const vibes={wine:'בר יין',cocktails:'קוקטיילים',outside:'ישיבה בחוץ',pub:'פאב',sea:'ליד המים'};
@@ -8,45 +6,75 @@ const prices={PRICE_LEVEL_FREE:0,PRICE_LEVEL_INEXPENSIVE:1,PRICE_LEVEL_MODERATE:
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 function link(text,url,cls='nav-button'){const a=el('a',cls,text);try{const u=new URL(url,location.origin);if(['https:','http:'].includes(u.protocol))a.href=u.href}catch{}a.target='_blank';a.rel='noopener noreferrer';return a}
 const time=d=>new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(d));
-function israelLocal(value){if(!value)return null;const desired=Date.parse(value+'Z');if(!Number.isFinite(desired))return null;let instant=desired;const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});for(let i=0;i<3;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(instant)).map(x=>[x.type,x.value]));instant+=desired-Date.parse(p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute+':00Z')}const p=Object.fromEntries(fmt.formatToParts(new Date(instant)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute===value?new Date(instant).toISOString():null}
 function svgIcon(name){const paths={heart:'<path d="M20.8 8.6c0 4.6-8.8 10-8.8 10S3.2 13.2 3.2 8.6c0-4.3 5.5-6.1 8.8-2.3 3.3-3.8 8.8-2 8.8 2.3Z" stroke-width="1.7" stroke-linejoin="round"/>',car:'<path d="m5 10 1.5-4h11L19 10M4 10h16v7H4zm2 7v2m12-2v2M7 13h1m8 0h1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1" stroke-linecap="round"/>'};const template=document.createElement('template');template.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">'+paths[name]+'</svg>';return template.content.firstElementChild}
 function status(head,detail,icon='search'){$('status').hidden=false;$('status').classList.remove('initial-state');const body=el('div'),symbol=el('span','status-icon');symbol.append(svgIcon(icon==='!'?'alert':'search'));symbol.firstElementChild.setAttribute('width','24');symbol.firstElementChild.setAttribute('height','24');body.append(el('p','',head),el('small','',detail));$('status').replaceChildren(symbol,body)}
-for(const [i,c] of CITIES.entries())for(const id of ['city','secondCity'])$(id).append(new Option(c[0],String(i)));
+const prompts={bar:'למשל, בר יין פתוח הערב עד חצי שעה נסיעה…',cafe:'למשל, בית קפה פתוח עם ישיבה בחוץ…'};
+const choice=()=>document.querySelector('input[name=kind]:checked')?.value||'all';
+for(const radio of document.querySelectorAll('[name=kind]'))radio.addEventListener('change',()=>{
+ $('query').placeholder=prompts[radio.value];
+ $('locationInfo').textContent='';
+});
 $('query').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('searchForm').requestSubmit()}});
-function origin(id){const val=$(id).value;if(val==='gps')return app.gps;const c=val!==''?CITIES[Number(val)]:null;return c?{name:c[0],lat:c[1],lng:c[2]}:null}
-function mode(){return new FormData($('searchForm')).get('mode')}
-for(const radio of document.querySelectorAll('[name=mode]'))radio.addEventListener('change',()=>{$('secondField').hidden=mode()!=='meet';$('secondCity').required=mode()==='meet'});
-$('departure').addEventListener('change',()=>{$('customField').hidden=$('departure').value!=='custom';$('customDeparture').required=$('departure').value==='custom'});
-$('city').addEventListener('change',()=>{$('locationInfo').textContent=$('city').value==='gps'?'המיקום זוהה.':'';$('locate').classList.toggle('is-located',$('city').value==='gps')});
-$('locate').addEventListener('click',()=>{if(!navigator.geolocation){$('locationInfo').textContent='אפשר לבחור עיר במקום.';return}$('locate').disabled=true;$('locationInfo').textContent='מאתרים מיקום…';navigator.geolocation.getCurrentPosition(p=>{app.gps={name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude};if(!$('city').querySelector('option[value=gps]'))$('city').append(new Option('המיקום שלי','gps'));$('city').value='gps';$('locate').classList.add('is-located');$('locationInfo').textContent='המיקום זוהה.';$('locate').disabled=false},()=>{$('locationInfo').textContent='לא הצלחנו לזהות מיקום. אפשר לבחור עיר.';$('locate').disabled=false},{enableHighAccuracy:false,timeout:10000,maximumAge:120000})});
+let locating=false,pendingSearch=false;
+function locationState(state){
+ const button=$('locate');button.classList.toggle('is-located',state==='ready');
+ button.setAttribute('aria-busy',String(state==='loading'));
+ $('locationLabel').textContent=state==='loading'?'מאתרים…':state==='ready'?'המיקום שלי':'מיקום';
+ button.setAttribute('aria-label',state==='ready'?'רענון המיקום הנוכחי':'אפשרי מיקום נוכחי');
+}
+function requestLocation(automatic=false){
+ if(locating)return;
+ if(!navigator.geolocation){
+  if(!automatic||pendingSearch)$('locationInfo').textContent='הדפדפן לא תומך בזיהוי מיקום. נסו לפתוח בדפדפן אחר.';
+  pendingSearch=false;return;
+ }
+ locating=true;locationState('loading');
+ if(!automatic&&!pendingSearch)$('locationInfo').textContent=''; 
+ navigator.geolocation.getCurrentPosition(p=>{
+  locating=false;app.gps={name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude,capturedAt:Date.now()};
+  locationState('ready');$('locationInfo').textContent='';
+  if(pendingSearch){pendingSearch=false;$('searchForm').requestSubmit()}
+ },error=>{
+  const wasPending=pendingSearch;pendingSearch=false;locating=false;if(app.gps&&Date.now()-app.gps.capturedAt>5*60000)app.gps=null;locationState(app.gps?'ready':'idle');
+  if(!automatic||wasPending)$('locationInfo').textContent=error.code===1?'כדי לחפש מקומות בסביבה, אפשרי גישה למיקום בהגדרות הדפדפן ולחצי על ״מיקום״.':'לא הצלחנו לזהות את המיקום. לחצי על ״מיקום״ ונסי שוב.';
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:120000});
+}
+$('locate').addEventListener('click',()=>requestLocation());
+async function initialLocation(){
+ // Native permission is requested once per tab; denied access is never retried automatically.
+ let state;try{state=(await navigator.permissions?.query({name:'geolocation'}))?.state}catch{}
+ if(state==='denied')return;
+ if(state==='granted'){requestLocation(true);return}
+ try{if(sessionStorage.getItem('laan-yotzim:location-requested'))return;sessionStorage.setItem('laan-yotzim:location-requested','1')}catch{}
+ requestLocation(true);
+}
+initialLocation();
 $('searchForm').addEventListener('submit',async e=>{
  e.preventDefault();if($('find').disabled)return;
- const a=origin('city'),b=mode()==='meet'?origin('secondCity'):null;
- if(!a||mode()==='meet'&&!b){$('locationInfo').textContent='בחרו עיר או אפשרו מיקום לפני החיפוש.';if(!a)$('locate').focus();else $('secondCity').focus();return}
- const query=$('query').value.trim(),f=new FormData(e.currentTarget),d=$('departure').value;
- let departure=d==='custom'?israelLocal($('customDeparture').value):new Date(Date.now()+Number(d)*60000).toISOString();
- if(!query&&(!departure||+new Date(departure)<Date.now()-120000||+new Date(departure)>Date.now()+48*3600000)){$('locationInfo').textContent='בחרו זמן יציאה ב־48 השעות הקרובות.';return}
- let intent={minutes:Number(f.get('minutes')),kind:f.get('kind'),stay:Number($('stay').value),departure,vibe:$('vibe').value,budget:$('budget').value,minRating:4,maxKm:0,openOnly:true};
- let parser='manual';
- app.venues=[];app.eligible=[];app.loaded=false;app.visible=12;$('cards').replaceChildren();for(const id of ['filters','moreWrap','surprise','attribution'])$(id).hidden=true;
+ const kind=choice(),query=$('query').value.trim();
+ if(kind==='all'&&!query){$('locationInfo').textContent='מה בא לך? בחרי בר או בית קפה, או כתבי בקשה.';document.querySelector('input[name=kind]').focus();return}
+ const a=app.gps;
+ if(!a||Date.now()-a.capturedAt>5*60000){pendingSearch=true;$('locationInfo').textContent='מאפשרים מיקום לפני החיפוש…';requestLocation();return}
+ const q=(kind==='all'?'':kind==='bar'?'בר. ':'בית קפה. ')+query;
+ let intent,parser;
+ app.venues=[];app.eligible=[];app.loaded=false;app.visible=12;$('cards').replaceChildren();for(const id of ['moreWrap','surprise','attribution'])$(id).hidden=true;
  const btn=$('find');btn.disabled=true;btn.classList.add('loading');btn.setAttribute('aria-label','מחפשים מקומות');
- $('resultSection').hidden=false;document.body.classList.add('has-results');
+ $('locationInfo').textContent='';$('resultSection').hidden=false;document.body.classList.add('has-results');
  $('resultTitle').textContent='רגע, מחפשים';$('resultSubtitle').textContent='';status('מחפשים מקומות','בודקים מקומות, זמני נסיעה ושעות פתיחה.');
  try{
-  if(query){
-   const pr=await fetch('/api/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})}),parsed=await pr.json();if(!pr.ok)throw Error(parsed.error||'לא ניתן להבין את הבקשה.');
-   intent=parsed.intent;parser=parsed.parser;
-   $('vibe').value=intent.vibe;$('budget').value=intent.budget;
-  }
-  departure=intent.departure;
-  const request={lat:a.lat,lng:a.lng,secondOrigin:b?{lat:b.lat,lng:b.lng}:null,minutes:intent.minutes,kind:intent.kind,stay:intent.stay,departure};
-  app.active={...request,a,b,intent,parser};
+  const pr=await fetch('/api/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q.slice(0,450)})}),parsed=await pr.json();
+  if(!pr.ok)throw Error(parsed.error||'לא ניתן להבין את הבקשה.');
+  intent=parsed.intent;parser=parsed.parser;if(kind!=='all')intent.kind=kind;
+  const request={lat:a.lat,lng:a.lng,secondOrigin:null,minutes:intent.minutes,kind:intent.kind,stay:intent.stay,departure:intent.departure};
+  app.active={...request,a,b:null,intent,parser};
   const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)}),data=await r.json();if(!r.ok)throw Error(data.error||'לא ניתן לטעון מקומות.');
-  app.venues=data.venues;app.source=data.source;app.trafficAware=data.trafficAware;app.loaded=true;app.active.departure=data.departure||departure;
-  $('filters').hidden=false;$('ratedWrap').hidden=data.source!=='Google Maps';$('rated').checked=data.source==='Google Maps'&&intent.minRating>0;$('ratingLabel').textContent='דירוג '+(intent.minRating||4)+'+';$('savedOnly').checked=false;$('sort').value=b?'fair':'quality';$('openOnly').checked=intent.openOnly;$('attribution').hidden=false;$('attribution').replaceChildren();
+  app.venues=data.venues;app.source=data.source;app.trafficAware=data.trafficAware;app.loaded=true;app.active.departure=data.departure||intent.departure;
+  $('attribution').hidden=false;$('attribution').replaceChildren();
   if(data.source==='Google Maps')$('attribution').append('מקור: ',link('Google Maps','https://maps.google.com',''),'. זמני נסיעה משוערים לפי מידע תנועתי. ');
   else $('attribution').append('מקור: ',link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright',''),' · ',link('OSRM','https://project-osrm.org',''),'. אין דירוגים, מחירים או נתוני תנועה במקור זה. תמונות רק כשקיימת תמונה מזוהה ברישיון מתאים. ');
-  $('attribution').append('מבחר מקומות, לא רשימה מלאה. שעות וזמינות שולחן אינן מובטחות.');render();
+  $('attribution').append('מבחר מקומות, לא רשימה מלאה. שעות וזמינות שולחן אינן מובטחות.');
+  if(intent.excludeAreas?.length)$('attribution').append(' החרגות אזור לפי הכתובת שפורסמה, ללא בדיקת המסלול.');
+  render();
  }catch(err){$('resultTitle').textContent='לא הצלחנו לחפש';$('resultSubtitle').textContent='אפשר לנסות שוב.';status('החיפוש לא הצליח',err.message,'!')}
  finally{btn.disabled=false;btn.classList.remove('loading');btn.setAttribute('aria-label','חיפוש מקומות')}
 });
@@ -60,17 +88,18 @@ function facts(v){const row=el('div','facts');if(v.rating!==null){const r=el('sp
  if(Object.hasOwn(prices,v.price))row.append(el('span','price',prices[v.price]===0?'חינם':'₪'.repeat(prices[v.price])));return row}
 const kmText=km=>Number.isFinite(km)?' · '+km.toLocaleString('he-IL',{maximumFractionDigits:1})+' ק״מ':'';
 function travel(v){if(app.active.b)return app.active.a.name+' '+v.drives[0].minutes+' דק׳'+kmText(v.drives[0].km)+' · '+app.active.b.name+' '+v.drives[1].minutes+' דק׳'+kmText(v.drives[1].km);return v.minutes+' דק׳ נסיעה'+kmText(v.km)}
-function save(v,btn){if(app.saved.has(v.id))app.saved.delete(v.id);else app.saved.add(v.id);try{localStorage.setItem('laan-yotzim:saved-ids',JSON.stringify([...app.saved]))}catch{}btn.setAttribute('aria-pressed',String(app.saved.has(v.id)));if($('savedOnly').checked)render()}
+function save(v,btn){if(app.saved.has(v.id))app.saved.delete(v.id);else app.saved.add(v.id);try{localStorage.setItem('laan-yotzim:saved-ids',JSON.stringify([...app.saved]))}catch{}btn.setAttribute('aria-pressed',String(app.saved.has(v.id)))}
 function card(v){const art=el('article','venue'),image=photo(v),body=el('div','venue-info'),top=el('div','venue-top');top.append(v.kind==='bar'?'בר':'בית קפה');if(v.vibes?.length)top.append(' · '+v.vibes.map(k=>vibes[k]).filter(Boolean).join(' · '));const saveBtn=el('button','save');saveBtn.append(svgIcon('heart'));saveBtn.setAttribute('aria-label','שמירת '+v.name);saveBtn.setAttribute('aria-pressed',String(app.saved.has(v.id)));saveBtn.addEventListener('click',()=>save(v,saveBtn));
  const identity=el('div','venue-identity');identity.append(top,el('h3','venue-name',v.name));if(v.address)identity.append(el('p','venue-address',v.address));identity.append(facts(v));const utility=el('div','venue-utility'),drive=el('div','drive-block');drive.append(svgIcon('car'),el('b','',travel(v)),el('span','','· הגעה '+time(v.arrivalAt)));utility.append(drive);const buttons=el('div','venue-actions'),details=el('button','details-button','פרטים והזמנה');details.addEventListener('click',()=>showDetail(v));buttons.append(details,link('Waze',waze(v)));if(v.menu)buttons.append(link('תפריט',v.menu));utility.append(buttons);body.append(identity,utility);if(image)art.append(image);art.append(body,saveBtn);return art}
-function render(){if(!app.loaded)return;const vibe=$('vibe').value,budget=$('budget').value,sort=$('sort').value;
- const minRating=app.active.intent?.minRating||4,maxKm=app.active.intent?.maxKm||0;
- const sorted=app.venues.filter(v=>(!$('openOnly').checked||v.visitStatus===true)&&(!$('rated').checked||v.rating>=minRating)&&(!maxKm||v.drives.every(d=>Number.isFinite(d.km)&&d.km<=maxKm))&&(!$('savedOnly').checked||app.saved.has(v.id))&&(vibe==='all'||v.vibes?.includes(vibe))&&(budget==='all'||Object.hasOwn(prices,v.price)&&prices[v.price]<=Number(budget))).sort((a,b)=>sort==='distance'?a.minutes-b.minutes:sort==='rating'?(b.rating??0)-(a.rating??0)||a.minutes-b.minutes:sort==='fair'?a.imbalance-b.imbalance||quality(b)-quality(a)||a.minutes-b.minutes:Number(b.visitStatus===true)-Number(a.visitStatus===true)||quality(b)-quality(a)||a.minutes-b.minutes);
- app.eligible=sorted;$('resultTitle').textContent=sorted.length?sorted.length+' מקומות שמתאימים לכם':'לא מצאנו התאמה';$('resultSubtitle').textContent=(app.active.b?app.active.a.name+' ↔ '+app.active.b.name:app.active.a.name)+' · '+({bar:'ברים',cafe:'בתי קפה',all:'ברים ובתי קפה'}[app.active.kind])+' · עד '+app.active.minutes+' דק׳'+(maxKm?' / '+maxKm+' ק״מ':'')+' · יציאה '+time(app.active.departure)+(app.active.parser==='basic'?' · חיפוש בסיסי':'');
+function render(){if(!app.loaded)return;
+ const intent=app.active.intent,{vibe,budget,minRating,maxKm,openOnly}=intent,exclusions=intent.excludeAreas||[];
+ const normalized=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const outsideExcluded=v=>!exclusions.some(area=>(' '+normalized(v.address)+' ').includes(' '+normalized(area)+' '));
+ const sorted=app.venues.filter(v=>(!openOnly||v.visitStatus===true)&&(app.source!=='Google Maps'||!minRating||v.rating>=minRating)&&(!maxKm||v.drives.every(d=>Number.isFinite(d.km)&&d.km<=maxKm))&&(vibe==='all'||v.vibes?.includes(vibe))&&(budget==='all'||Object.hasOwn(prices,v.price)&&prices[v.price]<=Number(budget))&&outsideExcluded(v)).sort((a,b)=>Number(b.visitStatus===true)-Number(a.visitStatus===true)||quality(b)-quality(a)||a.minutes-b.minutes);
+ app.eligible=sorted;$('resultTitle').textContent=sorted.length?sorted.length+' מקומות שמתאימים לך':'לא מצאנו התאמה';$('resultSubtitle').textContent=({bar:'ברים',cafe:'בתי קפה',all:'ברים ובתי קפה'}[app.active.kind])+' · עד '+app.active.minutes+' דק׳'+(maxKm?' / '+maxKm+' ק״מ':'')+' · יציאה '+time(app.active.departure)+(app.active.parser==='basic'?' · חיפוש בסיסי':'');
  $('cards').replaceChildren(...sorted.slice(0,app.visible).map(card));$('moreWrap').hidden=sorted.length<=app.visible;$('surprise').hidden=!sorted.length;
- if(sorted.length)$('status').hidden=true;else{const reason=app.venues.length?'אפשר להוריד סינון אווירה, מחיר, דירוג או שעות. למקומות רבים אין מידע מלא.':'לא נמצאו מקומות בטווח הנסיעה. נסו להגדיל את הטווח או לשנות נקודת יציאה.';status('אין התאמה לסינון שבחרתם',reason)} 
+ if(sorted.length)$('status').hidden=true;else{const reason=app.venues.length?'אפשר לנסות בקשה קצת פחות ספציפית. למקומות רבים אין מידע מלא.':'לא נמצאו מקומות בטווח הנסיעה. נסי להגדיל את הטווח.';status('אין התאמה לבקשה',reason)}
 }
-for(const id of ['openOnly','rated','savedOnly','sort','vibe','budget'])$(id).addEventListener('change',()=>{app.visible=12;render()});
 $('more').addEventListener('click',()=>{app.visible+=12;render()});$('surprise').addEventListener('click',()=>{const pool=app.eligible.filter(v=>v.visitStatus===true).slice(0,8);if(!pool.length){status('לא ניתן לבחור מקום פתוח בוודאות','אפשר לשנות את שעות הבילוי או את אזור החיפוש.');return}showDetail(pool[Math.floor(Math.random()*pool.length)],true)});
 function showDetail(v,surprise=false){const box=$('detailContent'),body=el('div','detail-body'),close=el('button','close','×');close.setAttribute('aria-label','סגירה');close.addEventListener('click',()=>$('detail').close());const h=el('h2','',v.name);h.id='detailName';body.append(close);if(surprise)body.append(el('p','', 'הבחירה שלנו מתוך המקומות המתאימים'));body.append(h,facts(v));if(v.address)body.append(el('p','',v.address));body.append(el('p','drive',travel(v)),el('p','','זמן הבילוי המשוער: '+time(v.arrivalAt)+' – '+time(v.leaveAt)));
  const actions=el('div','detail-links');actions.append(link('ניווט ב-Waze',waze(v)),link('Google Maps',maps(v)),link(v.booking?'הזמנה באונטופו':'חיפוש באונטופו',ontopo(v)));if(v.menu)actions.append(link('תפריט',v.menu));else actions.append(link('חיפוש תפריט','https://www.google.com/search?q='+encodeURIComponent(v.name+' '+(v.address||'')+' תפריט')));if(v.website)actions.append(link('אתר המקום',v.website));body.append(actions,el('p','','זמינות שולחן לא נבדקה.'+(v.menu?'':' תפריט ישיר לא פורסם במקור הנתונים; אפשר לחפש באתר המקום או במפות.')));

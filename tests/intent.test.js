@@ -27,3 +27,9 @@ test('Gemini response is parsed through schema and no coordinates sent',async()=
  const r=response();await handler({method:'POST',headers:{},body:{query:'קפה',lat:32,lng:34}},r);assert.equal(r.body.parser,'gemini');assert.equal(r.body.intent.kind,'cafe');assert.equal(r.body.intent.minutes,20);
  }finally{global.fetch=original;if(saved)process.env.GEMINI_API_KEY=saved;else delete process.env.GEMINI_API_KEY}
 });
+
+import {excludeNamedAreas} from '../lib/intent.js';
+test('only explicit named geographic exclusions, not population classifications',()=>{
+ assert.deepEqual(excludeNamedAreas('בר עד שעה, בלי אזור נתניה, לא בעיר חדרה'),['נתניה','חדרה']);
+ assert.deepEqual(excludeNamedAreas('בר בלי אזור כפרים ערביים'),[]);
+});
