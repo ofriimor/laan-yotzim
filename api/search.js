@@ -1,7 +1,7 @@
 import {enrichCommons} from '../lib/commons.js';
 import {searchGoogle} from '../lib/google.js';
 import {signPhoto} from '../lib/photo-token.js';
-import {normalizeSearch,googleVenue,osmVenue,dedupe,distance,rank,applyVisit} from '../lib/places.js';
+import {normalizeSearch,googleVenue,osmVenue,dedupe,distance,applyVisit} from '../lib/places.js';
 const json=(res,status,data)=>{res.setHeader('Cache-Control','no-store');return res.status(status).json(data)};
 const limits=new Map();
 function rateLimit(req){const now=Date.now(),ip=String(req.headers['x-forwarded-for']||'local').split(',')[0].trim();for(const [k,v] of limits)if(now-v.start>60000)limits.delete(k);const v=limits.get(ip)||{n:0,start:now};v.n++;limits.set(ip,v);return v.n<=6;}
@@ -32,7 +32,7 @@ export default async function handler(req,res){
  try{
   const result=key?await searchGoogle(s,key,request):{list:await openData(s),partial:false};
   const list=result.list;
-  const venues=list.map(p=>applyVisit(p,s)).filter(Boolean).sort((a,b)=>(Number(b.visitStatus===true)-Number(a.visitStatus===true))||(s.secondOrigin?a.imbalance-b.imbalance:0)||rank(b)-rank(a)||a.minutes-b.minutes);
+  const venues=list.map(p=>applyVisit(p,s)).filter(p=>p&&(!s.openOnly||p.arrivalStatus===true)).sort((a,b)=>(Number(b.arrivalStatus===true)-Number(a.arrivalStatus===true))||(s.secondOrigin?a.imbalance-b.imbalance:0)||(b.rating??0)-(a.rating??0)||b.reviews-a.reviews||a.minutes-b.minutes);
   if(!key)await enrichCommons(venues);
   for(const venue of venues)delete venue.commonsFile;
   return json(res,200,{venues:key?venues.map(v=>signPhoto(v,key)):venues,source:key?'Google Maps':'OpenStreetMap + OSRM',trafficAware:!!key,partial:result.partial,candidates:list.length,unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});

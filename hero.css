@@ -163,3 +163,26 @@ dialog::backdrop{background:#061d17b8}
 @media(max-width:900px){.hero-art{min-height:clamp(240px,35vw,330px)}}
 @media(max-width:600px){.hero-art{top:1%;left:0;width:44%;height:clamp(125px,42vw,208px);min-height:0;overflow:visible}.drink-cocktail{left:1%;width:72%;height:100%}.drink-espresso{width:76%;height:51%;right:-1%;bottom:1%}.drink img{filter:drop-shadow(1px 5px 4px #00150e55)}}
 @media(prefers-reduced-motion:reduce){.drink,.drink img{animation:none!important;transition:none!important}.hero-art[data-choice] .drink{transform:none}}
+/* The maker's exact hand-drawn mark from El Borot Hamayim. */
+.quiet-footer{position:relative;display:flex;align-items:flex-end;justify-content:center;padding:38px 20px calc(12px + env(safe-area-inset-bottom,0px));min-height:91px;max-width:1150px;width:100%;margin-inline:auto}
+.maker-signature{display:flex;flex-direction:column;align-items:center;gap:6px;color:#b8cabd;line-height:1;opacity:.79;user-select:none}
+.maker-signature svg{width:29px;height:31.5px;fill:currentColor;display:block}
+.maker-signature small{font-size:11px;font-weight:500;line-height:1.35;white-space:nowrap}
+.privacy-link{position:absolute;left:20px;bottom:calc(13px + env(safe-area-inset-bottom,0px));font-size:11px;color:#b8cabd;min-height:44px;display:flex;align-items:flex-end;text-decoration:none}
+.privacy-link:hover,.privacy-link:focus-visible{text-decoration:underline;color:var(--bone)}
+.legal-page{width:min(100% - 36px,680px);margin:50px auto 0;flex:1;color:var(--bone);line-height:1.65}
+.legal-page h1{font-size:clamp(25px,5vw,38px);margin:17px 0 26px}.legal-page h2{font-size:1.1rem;margin:21px 0 7px}.legal-page p{color:var(--subtle);font-size:1rem}.legal-page a{text-decoration:underline}.legal-back{min-height:44px;display:inline-flex;align-items:center}
+.drink-cocktail{left:5%}.drink-espresso{right:3%;bottom:2%}
+.has-results .giant-title{animation:compact-in .55s var(--spring) both}
+@keyframes compact-in{from{opacity:.65;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.venue{animation:card-in .5s var(--spring) both}.venue:nth-child(2){animation-delay:35ms}.venue:nth-child(3){animation-delay:70ms}.venue:nth-child(4){animation-delay:105ms}.venue:nth-child(5){animation-delay:140ms}
+@keyframes card-in{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:none}}
+@supports(view-transition-name: hero){.hero-stage{view-transition-name:hero-stage}::view-transition-group(hero-stage){animation-duration:.55s;animation-timing-function:cubic-bezier(.22,1,.36,1)}::view-transition-old(hero-stage),::view-transition-new(hero-stage){animation-duration:.35s}}
+@media(max-width:600px){.quiet-footer{padding-top:25px;min-height:82px}.privacy-link{left:17px}.drink-cocktail{left:1%}.drink-espresso{right:1%;bottom:1%}}
+@media(max-width:600px){
+ .hero-stage{margin-block-start:22px}
+ .giant-title{grid-template-rows:clamp(145px,47vw,245px) auto;font-size:clamp(76px,25.25vw,151px)}
+ .hero-art{width:49%;height:clamp(139px,46vw,235px)}
+ .has-results .hero-stage{margin-block:0 20px}
+}
+@media(max-width:350px){.giant-title{font-size:clamp(65px,23.9vw,84px)}.hero-art{width:46%}}

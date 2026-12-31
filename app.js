@@ -59,13 +59,14 @@ $('searchForm').addEventListener('submit',async e=>{
  let intent,parser;
  app.venues=[];app.eligible=[];app.loaded=false;app.visible=12;$('cards').replaceChildren();for(const id of ['moreWrap','surprise','attribution'])$(id).hidden=true;
  const btn=$('find');btn.disabled=true;btn.classList.add('loading');btn.setAttribute('aria-label','מחפשים מקומות');
- $('locationInfo').textContent='';$('resultSection').hidden=false;document.body.classList.add('has-results');
- $('resultTitle').textContent='רגע, מחפשים';$('resultSubtitle').textContent='';status('מחפשים מקומות','בודקים מקומות, זמני נסיעה ושעות פתיחה.');
+ $('locationInfo').textContent='';
+ const showResults=()=>{$('resultSection').hidden=false;document.body.classList.add('has-results');$('resultTitle').textContent='רגע, מחפשים';$('resultSubtitle').textContent='';status('מחפשים מקומות','בודקים מקומות, זמני נסיעה ושעות פתיחה.')};
+ if(!document.body.classList.contains('has-results')&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{const transition=document.startViewTransition(showResults);await transition.updateCallbackDone}catch{showResults()}}else showResults();
  try{
   const pr=await fetch('/api/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q.slice(0,450)})}),parsed=await pr.json();
   if(!pr.ok)throw Error(parsed.error||'לא ניתן להבין את הבקשה.');
   intent=parsed.intent;parser=parsed.parser;if(kind!=='all')intent.kind=kind;
-  const request={lat:a.lat,lng:a.lng,secondOrigin:null,minutes:intent.minutes,kind:intent.kind,stay:intent.stay,minRating:intent.minRating,departure:intent.departure};
+  const request={lat:a.lat,lng:a.lng,secondOrigin:null,minutes:intent.minutes,kind:intent.kind,stay:intent.stay,minRating:intent.minRating,openOnly:intent.openOnly,departure:intent.departure};
   app.active={...request,a,b:null,intent,parser};
   const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)}),data=await r.json();if(!r.ok)throw Error(data.error||'לא ניתן לטעון מקומות.');
   app.venues=data.venues;app.source=data.source;app.trafficAware=data.trafficAware;app.loaded=true;app.active.departure=data.departure||intent.departure;
@@ -73,11 +74,10 @@ $('searchForm').addEventListener('submit',async e=>{
   if(data.source==='Google Maps')$('attribution').append(link('Google Maps','https://maps.google.com',''));
   else $('attribution').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright',''),' · ',link('OSRM','https://project-osrm.org',''));
   app.partial=!!data.partial;
-  render();
+  render();$('resultSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
  }catch(err){$('resultTitle').textContent='לא הצלחנו לחפש';$('resultSubtitle').textContent='אפשר לנסות שוב.';status('החיפוש לא הצליח',err.message,'!')}
  finally{btn.disabled=false;btn.classList.remove('loading');btn.setAttribute('aria-label','חיפוש מקומות')}
 });
-function quality(v){return v.rating==null?0:(v.rating*v.reviews+4.2*30)/(v.reviews+30)}
 function maps(v){const params=new URLSearchParams({api:'1',query:v.name+' '+v.lat+','+v.lng});if(v.source==='Google Maps')params.set('query_place_id',v.id);return v.maps||'https://www.google.com/maps/search/?'+params}
 const waze=v=>'https://www.waze.com/ul?ll='+encodeURIComponent(v.lat+','+v.lng)+'&navigate=yes';
 const ontopo=v=>v.booking||'https://www.google.com/search?q='+encodeURIComponent('site:ontopo.com '+v.name+' '+(v.address||'ישראל'));
@@ -103,4 +103,4 @@ $('more').addEventListener('click',()=>{app.visible+=12;render()});$('surprise')
 function showDetail(v,surprise=false){const box=$('detailContent'),body=el('div','detail-body'),close=el('button','close','×');close.setAttribute('aria-label','סגירה');close.addEventListener('click',()=>$('detail').close());const h=el('h2','',v.name);h.id='detailName';body.append(close);if(surprise)body.append(el('p','', 'הבחירה שלנו מתוך המקומות המתאימים'));body.append(h,facts(v));if(v.address)body.append(el('p','',v.address));body.append(el('p','drive',travel(v)),el('p','','זמן הבילוי המשוער: '+time(v.arrivalAt)+' – '+time(v.leaveAt)));
  const actions=el('div','detail-links');actions.append(link('ניווט ב-Waze',waze(v)),link('Google Maps',maps(v)),link(v.booking?'הזמנה באונטופו':'חיפוש באונטופו',ontopo(v)));if(v.menu)actions.append(link('תפריט',v.menu));else actions.append(link('חיפוש תפריט','https://www.google.com/search?q='+encodeURIComponent(v.name+' '+(v.address||'')+' תפריט')));if(v.website)actions.append(link('אתר המקום',v.website));body.append(actions,el('p','','זמינות שולחן לא נבדקה.'+(v.menu?'':' תפריט ישיר לא פורסם במקור הנתונים; אפשר לחפש באתר המקום או במפות.')));
  const hours=el('section','hours');hours.append(el('h3','','שעות פתיחה'));if(v.hours?.length){const list=el('ul');for(const h of v.hours)list.append(el('li','',h));hours.append(list)}else hours.append(el('p','','אין שעות פתיחה שפורסמו. מומלץ לוודא מול המקום.'));body.append(hours);if(v.attributions?.length){const a=el('p','detail-attribution');for(const x of v.attributions)a.append(x.url?link(x.name,x.url,''):el('span','',x.name),' ');body.append(a)}if(v.source==='Google Maps')body.append(link('Google Maps','https://maps.google.com','detail-attribution'));const image=photo(v,true);box.replaceChildren(...(image?[image,body]:[body]));$('detail').showModal()}
-$('privacy').addEventListener('click',()=>$('privacyDialog').showModal());$('closePrivacy').addEventListener('click',()=>$('privacyDialog').close());for(const id of ['detail','privacyDialog'])$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).close()});
+$('detail').addEventListener('click',e=>{if(e.target===$('detail'))$('detail').close()});
