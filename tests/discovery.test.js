@@ -24,3 +24,25 @@ test('opening hours and reservation acceptance are not availability',async()=>{
  assert.equal(p.bookingProvider,'Ontopo');assert.equal(p.phone,'091234567');assert.equal(p.reservable,true);assert.equal(p.availableSlots,undefined);
  const v=applyVisit({...p,drives:[{minutes:10,km:3}]},{...s,departure:'2026-12-31T18:00:00Z'});assert.equal(v.closesAtLocal,'23:00');
 });
+
+test('Places-only live routing summaries preserve ratings and photos without Routes API',async()=>{
+ const a=place('near','Near Bar','bar'),b=place('far','Far Bar','bar');
+ const calls=[];
+ const result=await searchGoogle({...s,departure:new Date().toISOString()},'test',async(url,opts)=>{
+  calls.push(url);assert.ok(url.includes('places:'));
+  assert.match(opts.headers['X-Goog-FieldMask'],/routingSummaries/);
+  assert.equal(JSON.parse(opts.body).routingParameters.travelMode,'DRIVE');
+  return {places:[a,b],routingSummaries:[{legs:[{duration:'480s',distanceMeters:4000}]},{legs:[{duration:'3600s',distanceMeters:35000}]}]};
+ });
+ assert.equal(calls.length,3);assert.equal(result.routeSource,'places');
+ assert.equal(result.list[0].drives[0].minutes,8);assert.equal(result.list[1].drives[0].minutes,60);
+ assert.equal(result.list.filter(p=>applyVisit(p,s)).length,1);
+});
+test('future departure falls back honestly to current Google road estimates on Routes 403',async()=>{
+ const a=place('a','Bar','bar');let usedMatrix=false;
+ const result=await searchGoogle({...s,departure:new Date(Date.now()+3600000).toISOString()},'test',async(url)=>{
+  if(url.includes('routes.googleapis.com')){usedMatrix=true;throw Object.assign(Error('denied'),{status:403})}
+  return {places:[a],routingSummaries:[{legs:[{duration:'600s',distanceMeters:6000}]}]};
+ });
+ assert.ok(usedMatrix);assert.equal(result.routeTiming,'current');assert.equal(result.list[0].routeTiming,'current');assert.equal(result.list[0].drives[0].minutes,10);
+});

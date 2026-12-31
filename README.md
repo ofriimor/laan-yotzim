@@ -66,7 +66,7 @@ flowchart LR
 | Server | Node.js 20+, Vercel Serverless Functions |
 | Language | Google Gemini, schema-validated intent; deterministic fallback |
 | Places | Places API (New), signed photo requests and contributor attribution |
-| Routing | Google Routes API, traffic-aware route matrix |
+| Routing | Traffic-aware Google Places routing summaries; Routes matrix for future departures when configured |
 | Ranking | deterministic filters, opening-hour evaluation, rating and review count |
 | State | location in browser memory; favorite place IDs in local storage |
 
@@ -108,7 +108,7 @@ Open [localhost:3000](http://localhost:3000). No npm runtime packages are requir
 
 | Environment variable | Purpose |
 |---|---|
-| `GOOGLE_MAPS_API_KEY` | server-side Maps key; enable Places API (New) and Routes API |
+| `GOOGLE_MAPS_API_KEY` | server-side Maps key; enable Places API (New); Routes API for future departure estimates and multi-origin searches |
 | `GOOGLE_MAPS_API_KEY_VARIABLE` | accepted alias for the existing Vercel variable |
 | `GEMINI_API_KEY` | optional Gemini language interpretation |
 | `GEMINI_MODEL` | optional model override |
@@ -123,7 +123,7 @@ npm test
 npm run build
 ```
 
-The automated tests use synthetic fixtures and mocked API responses; they do not establish live provider access. In production, both Google Places and Routes must be enabled. The deployed Maps key was recognized, but the last live Routes request returned HTTP 403; Gemini requires its own configured key. Reservation availability remains unverified. Set provider quotas and production-grade rate limits before broad public use.
+The automated tests use synthetic fixtures and mocked API responses; they do not establish live provider access. In production, Google Places (New) is required. For single-origin searches, Places returns traffic-aware road summaries directly. Future departures use Routes when available; otherwise results explicitly label current traffic estimates. Gemini requires its own configured key. Reservation availability remains unverified. Set provider quotas and production-grade rate limits before broad public use.
 
 <div align="center">
 
