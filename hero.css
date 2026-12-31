@@ -109,3 +109,57 @@ dialog::backdrop{background:#061d17b8}
 @media(max-width:350px){.giant-title{font-size:clamp(65px,23.9vw,84px)}.shell{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.hero-object,.hero-first,.hero-second{animation:none!important;opacity:1;transform:none}}
 @media(prefers-contrast:more){.kind-option span{border-color:var(--bone)}.quiet-footer button,.location-button{opacity:1;color:var(--bone)}}
+/* Editorial venue cards: photography is the focal point, not a decorative thumbnail. */
+.result-heading{border:0;padding:0 0 18px;align-items:flex-end}
+.result-heading h2{font-size:clamp(24px,3.4vw,37px);line-height:1.2;letter-spacing:-.03em}
+.result-heading p{margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.venue{display:flex;flex-direction:column;overflow:hidden;position:relative;gap:0;padding:0;border:1px solid #ffffff26;border-radius:24px;background:#1a4135;min-width:0;isolation:isolate;transition:background .25s ease,transform .25s var(--spring)}
+.venue-photo{position:relative;display:block;margin:0;width:100%;max-width:none;aspect-ratio:16/10;border-radius:0;overflow:hidden;background:#153b30;align-self:stretch;corner-shape:round}
+.venue-photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--spring)}
+.clickable-photo{cursor:pointer}
+@media(hover:hover){.clickable-photo:hover img{transform:scale(1.045)}}
+.venue .save{position:absolute;z-index:2;left:12px;top:12px;background:#10291ed9;color:var(--bone);border:1px solid #ffffff50;backdrop-filter:blur(12px);width:44px;height:44px}
+.venue .save[aria-pressed=true]{color:var(--logo-red)}
+.venue-info{width:100%;padding:17px 16px 16px;gap:13px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.venue-info .venue-name{padding:0;font-size:clamp(18px,2vw,24px);line-height:1.15;letter-spacing:-.025em}
+.venue-top{font-size:.75rem;color:#bdc9bd}
+.venue-address{font-size:.84rem;line-height:1.35}
+.facts{gap:8px;color:var(--bone);font-size:.84rem}
+.facts .rating{font-size:1.05rem;line-height:1.25;font-weight:800}
+.facts .rating b{color:#ffb37c}
+.facts .reviews{font-size:.73rem;opacity:.9}
+.closing-soon{color:#ffd0a0;font-size:.76rem}
+.venue-utility{gap:10px}
+.venue-utility .drive-block{font-size:.8rem}
+.venue-utility .drive-block b{font-size:.9rem}
+.venue-actions{display:flex;flex-wrap:wrap;gap:8px}
+.venue-actions .details-button{flex:1;white-space:nowrap;background:var(--bone);color:var(--canvas);border-color:var(--bone);font-weight:700}
+.venue-actions .details-button:hover{background:#fff6e8;color:var(--canvas)}
+.venue-actions .nav-button{min-width:76px}
+.attribution{padding:12px 16px 0;line-height:1.5;text-align:left;direction:ltr;font-size:12px;color:#d9e5dc}
+.attribution a{text-decoration:none;display:inline;color:inherit;font-weight:600}
+.detail-attribution,.card-attribution,.photo-link{font-size:12px;text-decoration:underline;display:inline-block;margin-top:6px}
+.photo-failed{display:grid;place-items:center;text-align:center}
+.photo-unavailable{color:var(--subtle);font-size:.82rem;padding:12px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:600px){.result-heading{align-items:center;padding-bottom:16px}.result-heading h2{font-size:25px}.cards{grid-template-columns:1fr;gap:15px}.venue{border-radius:21px}.venue-photo{aspect-ratio:16/9}.venue-info{padding:15px 15px 16px}.venue-info .venue-name{font-size:23px}.venue-actions .nav-button{min-width:83px}.venue-address{font-size:.86rem}.venue-utility .drive-block b{font-size:1rem}.facts .rating{font-size:1.1rem}}
+/* Motion choreography: two separate photo layers, staggered entrance and selection response. */
+.hero-art{overflow:visible;isolation:isolate;display:block;min-height:clamp(290px,34vw,420px);align-self:center;pointer-events:none}
+.drink{position:absolute;will-change:transform;transition:transform .86s cubic-bezier(.22,1,.36,1),filter .7s ease;transform-origin:50% 75%}
+.drink img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 11px #051e1766);transform-origin:50% 85%;will-change:transform,opacity}
+.drink-cocktail{top:-2%;left:1%;width:72%;height:98%;z-index:1;transform:rotate(-8deg)}
+.drink-cocktail img{animation:cocktail-enter 1.42s cubic-bezier(.16,1,.3,1) both}
+.drink-espresso{right:-4%;bottom:0;width:70%;height:51%;z-index:2;transform:rotate(4deg)}
+.drink-espresso img{animation:espresso-enter 1.25s cubic-bezier(.16,1,.3,1) .20s both}
+@keyframes cocktail-enter{0%{opacity:0;transform:translate3d(-26%,25%,0) rotate(-18deg) scale(.76)}32%{opacity:1}66%{transform:translate3d(1%,-1.5%,0) rotate(1.9deg) scale(1.025)}100%{opacity:1;transform:none}}
+@keyframes espresso-enter{0%{opacity:0;transform:translate3d(27%,45%,0) rotate(15deg) scale(.7)}30%{opacity:1}70%{transform:translate3d(-1%,-1%,0) rotate(-2deg) scale(1.02)}100%{opacity:1;transform:none}}
+.hero-art[data-choice=bar] .drink-cocktail{transform:translate3d(5%,-2%,0) rotate(-3deg) scale(1.07)}
+.hero-art[data-choice=bar] .drink-espresso{transform:translate3d(-3%,5%,0) rotate(8deg) scale(.91)}
+.hero-art[data-choice=cafe] .drink-cocktail{transform:translate3d(-6%,1%,0) rotate(-12deg) scale(.91)}
+.hero-art[data-choice=cafe] .drink-espresso{transform:translate3d(-4%,-11%,0) rotate(0deg) scale(1.13)}
+.hero-first{animation:word-in .95s var(--spring) both}
+.hero-second{animation:word-in 1.04s var(--spring) .09s both}
+@media(max-width:900px){.hero-art{min-height:clamp(240px,35vw,330px)}}
+@media(max-width:600px){.hero-art{top:1%;left:0;width:44%;height:clamp(125px,42vw,208px);min-height:0;overflow:visible}.drink-cocktail{left:1%;width:72%;height:100%}.drink-espresso{width:76%;height:51%;right:-1%;bottom:1%}.drink img{filter:drop-shadow(1px 5px 4px #00150e55)}}
+@media(prefers-reduced-motion:reduce){.drink,.drink img{animation:none!important;transition:none!important}.hero-art[data-choice] .drink{transform:none}}

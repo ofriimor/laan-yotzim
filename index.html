@@ -17,7 +17,10 @@
   <section class="hero" aria-label="חיפוש מקומות">
    <div class="hero-stage">
     <h1 class="giant-title" aria-label="לאן יוצאים?"><span class="hero-first">לאן</span><span class="hero-second">יוצאים<span class="hero-question">?</span></span></h1>
-    <div class="hero-art" aria-hidden="true"><img class="hero-object" src="/hero-drinks.webp" alt="" width="820" height="1000" fetchpriority="high"></div>
+    <div class="hero-art" aria-hidden="true" id="heroArt" data-choice="all">
+     <div class="drink drink-cocktail"><img src="/cocktail.webp" alt="" width="490" height="740" fetchpriority="high"></div>
+     <div class="drink drink-espresso"><img src="/espresso.webp" alt="" width="550" height="465" fetchpriority="high"></div>
+    </div>
    </div>
    <form class="search-composer" id="searchForm" novalidate>
     <fieldset class="choice-field">
@@ -36,7 +39,7 @@
    <div class="result-heading"><div><h2 id="resultTitle">מקומות בסביבה</h2><p id="resultSubtitle"></p></div><button id="surprise" class="secondary" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c4 0 6-10 10-10h3m-3-3 3 3-3 3m0 4 3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/></svg> הפתיעו אותי</button></div>
    <div id="status" role="status" aria-live="polite" class="status initial-state">
     
-    <div><p>בחרו נקודת יציאה</p><small>אפשר לבחור עיר או להשתמש במיקום שלך.</small></div>
+    <div><p>מחפשים מקומות</p><small>רגע, מחפשים את המקומות המתאימים.</small></div>
    </div>
    <div class="cards" id="cards"></div>
    <div class="more-wrap" id="moreWrap" hidden><button class="secondary" id="more">הצגת מקומות נוספים</button></div>
@@ -46,6 +49,6 @@
 </main>
 <footer class="quiet-footer"><button id="privacy" type="button" aria-label="אודות ופרטיות">אודות ופרטיות</button></footer>
 <dialog id="detail" aria-labelledby="detailName"><div id="detailContent"></div></dialog>
-<dialog id="privacyDialog" aria-labelledby="privacyTitle"><div class="detail-body"><button class="close" id="closePrivacy" aria-label="סגירה">×</button><h2 id="privacyTitle">פרטיות ומקורות</h2><p>המיקום נשלח לספקי החיפוש והמסלולים רק בחיפוש. תוכן השאלה נשלח ל-Gemini אם החיבור הוגדר, ללא קואורדינטות; אפשר לחפש ידנית. אין חשבון משתמש; המיקום לא נשמר בדפדפן. רק מזהי המקומות השמורים נשמרים בדפדפן.</p><p>זמן הנסיעה ושעות הפתיחה הם הערכות לפי נתוני הספק; לא ניתן להבטיח שהמקום פתוח או שיש שולחן פנוי. במצב OpenStreetMap חסרים דירוגים ומחירים, ותמונות מוצגות רק כשהן משויכות למקום ברישיון מתאים, וזמני הנסיעה אינם כוללים עומסי תנועה.</p><p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a></p></div></dialog>
+<dialog id="privacyDialog" aria-labelledby="privacyTitle"><div class="detail-body"><button class="close" id="closePrivacy" aria-label="סגירה">×</button><h2 id="privacyTitle">אודות ופרטיות</h2><p>המיקום נשלח לספקי החיפוש והמסלולים רק בחיפוש. תוכן השאלה נשלח ל-Gemini אם החיבור הוגדר, ללא קואורדינטות;  אין חשבון משתמש; המיקום לא נשמר בדפדפן. רק מזהי המקומות השמורים נשמרים בדפדפן.</p><p>זמן הנסיעה ושעות הפתיחה הם הערכות לפי נתוני הספק; לא ניתן להבטיח שהמקום פתוח או שיש שולחן פנוי. </p><p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">מדיניות הפרטיות של Google</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener">תנאי השימוש של Google</a> · <a href="https://www.google.com/help/terms_maps/" target="_blank" rel="noopener">תנאי Google Maps</a></p></div></dialog>
 <script src="/app.js" type="module"></script>
 </body></html>

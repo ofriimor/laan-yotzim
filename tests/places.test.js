@@ -17,7 +17,7 @@ test('no fabricated data for open sources',()=>{
 test('deduplicates and uses review-count-weighted ratings',()=>{
  const a=googleVenue({id:'1',displayName:{text:'Test'},location:{latitude:32,longitude:34},rating:5,userRatingCount:1},'bar');
  const b={...a,id:'2',rating:4.7,reviews:500};
- assert.equal(dedupe([a,a,b]).length,2);assert.ok(rank(b)>rank(a));
+ assert.equal(dedupe([a,a,b]).length,1);assert.equal(dedupe([a,b])[0].id,'2');assert.equal(dedupe([a,{...b,lat:32.01}]).length,2);assert.ok(rank(b)>rank(a));
 });
 import {visitOpen,applyVisit} from '../lib/places.js';
 test('checks the complete visit, including closing time and midnight',()=>{

@@ -1,4 +1,6 @@
 import {enrichCommons} from '../lib/commons.js';
+import {searchGoogle} from '../lib/google.js';
+import {signPhoto} from '../lib/photo-token.js';
 import {normalizeSearch,googleVenue,osmVenue,dedupe,distance,rank,applyVisit} from '../lib/places.js';
 const json=(res,status,data)=>{res.setHeader('Cache-Control','no-store');return res.status(status).json(data)};
 const limits=new Map();
@@ -6,20 +8,6 @@ function rateLimit(req){const now=Date.now(),ip=String(req.headers['x-forwarded-
 async function request(url,opts={},timeout=12000){const r=await fetch(url,{...opts,signal:AbortSignal.timeout(timeout)});if(!r.ok)throw Error('Provider '+r.status);return r.json()}
 const origins=s=>s.secondOrigin?[s,s.secondOrigin]:[s];
 const center=s=>s.secondOrigin?{lat:(s.lat+s.secondOrigin.lat)/2,lng:(s.lng+s.secondOrigin.lng)/2}:s;
-const fields='places.id,places.displayName,places.primaryType,places.types,places.location,places.formattedAddress,places.rating,places.userRatingCount,places.currentOpeningHours,places.regularOpeningHours,places.priceLevel,places.websiteUri,places.googleMapsUri,places.photos,places.businessStatus,places.outdoorSeating';
-async function google(s,key){
- const mid=center(s),cats=s.kind==='all'?['bar','cafe']:[s.kind];
- const results=await Promise.all(cats.map(async kind=>{
-  const response=await request('https://places.googleapis.com/v1/places:searchNearby',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':fields},body:JSON.stringify({includedTypes:kind==='bar'?['bar','pub','wine_bar','cocktail_bar']:['cafe','coffee_shop'],maxResultCount:20,rankPreference:'DISTANCE',languageCode:'he',regionCode:'IL',locationRestriction:{circle:{center:{latitude:mid.lat,longitude:mid.lng},radius:Math.min(50000,s.minutes*900)}}})});
-  return (response.places||[]).filter(p=>p.businessStatus==='OPERATIONAL'||!p.businessStatus).map(p=>googleVenue(p,kind));
- }));
- const list=dedupe(results.flat());if(!list.length)return list;
- const orig=origins(s),waypoint=p=>({waypoint:{location:{latLng:{latitude:p.lat,longitude:p.lng}}}});
- const result=await request('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':'originIndex,destinationIndex,duration,distanceMeters,condition,status'},body:JSON.stringify({origins:orig.map(waypoint),destinations:list.map(waypoint),travelMode:'DRIVE',routingPreference:'TRAFFIC_AWARE',...(+new Date(s.departure)>Date.now()+60000?{departureTime:s.departure}:{})})});
- for(const p of list)p.drives=Array(orig.length).fill(null);
- for(const x of result){const p=list[x.destinationIndex??0],i=x.originIndex??0;if(x.condition==='ROUTE_EXISTS'&&p&&i<orig.length&&/^\d+(?:\.\d+)?s$/.test(x.duration))p.drives[i]={minutes:Math.ceil(parseFloat(x.duration)/60),km:x.distanceMeters/1000}}
- return list;
-}
 async function openData(s){
  const mid=center(s),radius=Math.min(40000,s.minutes*700),pattern=s.kind==='all'?'bar|pub|cafe':s.kind==='bar'?'bar|pub':'cafe';
  const q='[out:json][timeout:14];nwr(around:'+radius+','+mid.lat+','+mid.lng+')[amenity~"^('+pattern+')$"][name];out center;';
@@ -40,11 +28,13 @@ export default async function handler(req,res){
  if(!rateLimit(req))return json(res,429,{error:'יותר מדי חיפושים. נסו שוב בעוד דקה.'});
  let s;try{s=normalizeSearch(typeof req.body==='string'?JSON.parse(req.body):req.body)}catch(e){return json(res,400,{error:e.message})}
  const key=process.env.GOOGLE_MAPS_API_KEY;
+ if(!key&&process.env.ALLOW_OPEN_DATA_FALLBACK!=='true')return json(res,503,{error:'החיפוש האיכותי עדיין מחכה לחיבור Google Places. לא נציג תוצאות בלי דירוגים ותמונות.',code:'PLACES_NOT_CONFIGURED'});
  try{
-  const list=key?await google(s,key):await openData(s);
+  const result=key?await searchGoogle(s,key,request):{list:await openData(s),partial:false};
+  const list=result.list;
   const venues=list.map(p=>applyVisit(p,s)).filter(Boolean).sort((a,b)=>(Number(b.visitStatus===true)-Number(a.visitStatus===true))||(s.secondOrigin?a.imbalance-b.imbalance:0)||rank(b)-rank(a)||a.minutes-b.minutes);
   if(!key)await enrichCommons(venues);
   for(const venue of venues)delete venue.commonsFile;
-  return json(res,200,{venues,source:key?'Google Maps':'OpenStreetMap + OSRM',trafficAware:!!key,candidates:list.length,unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});
+  return json(res,200,{venues:key?venues.map(v=>signPhoto(v,key)):venues,source:key?'Google Maps':'OpenStreetMap + OSRM',trafficAware:!!key,partial:result.partial,candidates:list.length,unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});
  }catch(e){console.error('Search provider failed',e?.message);return json(res,503,{error:'מקור המידע לא זמין כרגע. נסו שוב בעוד רגע.',source:key?'Google Maps':'OpenStreetMap + OSRM'});}
 }
