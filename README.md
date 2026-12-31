@@ -79,3 +79,16 @@ The latest visual direction follows the user's supplied color palette (#0F372B, 
 ### V5 visual direction
 
 In response to Ofri's feedback, Bottle Green (#0F372B) is the site-wide background and the exact Borot typeface from her `el-borot-hamayim` project is used, including the original three weights and numerical font files. Montserrat's OFL is retained for the numeral assets. The existing open-source Assistant font is used as a fallback. Bone and Vermilion are the foreground/interaction colors. No discovery logic changed.
+
+### V6 wordmark
+
+Original, self-hosted `Yotzim Display` lettering uses a compact set of Hebrew glyphs for the brand only: bold asymmetric silhouettes, small carved counters and a two-tone Bone/Vermilion wordmark against Bottle Green. The editable outlines and font build are in `scripts/build-wordmark.py` (Python + fonttools); the generated TTF is committed. It is not the commercial reference font or an extracted webfont. Borot remains the interface and body typeface. No search/backend functionality changed.
+
+### V7 natural-language discovery
+
+The landing screen uses oversized original Yotzim Display lettering and an original editorial cutout (`hero-drinks.webp`), preserving the Bottle Green, Bone, and Vermilion palette. The image is decorative, not a venue photograph. The main workflow is a short natural-language prompt and explicit location consent or city selection. Advanced manual controls remain available on demand.
+
+- `POST /api/interpret` accepts only a short text query. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` (default `gemini-helium`) in the server/Vercel environment. The model outputs schema-constrained filters only; no model-generated place data is rendered. No coordinate is sent to the interpreter. The local interpreter is explicitly identified as basic search when the key is missing, model unavailable or response invalid.
+- `POST /api/search` continues to use the Places and Routes APIs when `GOOGLE_MAPS_API_KEY` is configured, or OpenStreetMap/OSRM otherwise. Ratings, venue photos and direct menu URLs depend on the source. A clearly labeled menu search is available when a direct URL is missing. No fabricated results or ratings.
+- The prompt supports type, travel limit (5–120 minutes), distance, departure, duration of visit, rating cutoff, opening-hours preference, vibe, and budget; limitations in provider metadata still apply. Location is controlled separately; additional manual options include meeting halfway.
+- See [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output) and [models](https://ai.google.dev/gemini-api/docs/models) for API configuration. Configure billing limits and restrict server keys appropriately before enabling paid providers.

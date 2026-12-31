@@ -88,3 +88,16 @@ dialog .detail-body p,dialog .photo-credit{color:#526657}
 @media(max-width:900px){.header-inner{min-height:167px;padding-top:26px;padding-bottom:23px}.brand{font-size:64px}.planner{padding:19px}.brand-illustration{width:23%;max-height:125px}.planner-top h2{font-size:23px}.result-heading h2{font-size:26px}}
 @media(max-width:600px){.header-inner{padding:30px 15px 21px;min-height:130px;gap:7px}.brand{font-size:clamp(32px,10.25vw,48px);letter-spacing:-.7px}.brand span{margin-right:1px}.masthead-copy p{font-size:.85rem;line-height:1.6;margin-top:5px}.brand-illustration{width:25%;min-width:67px;max-height:84px;margin-left:0}.quiet{top:0;left:14px;min-height:36px}.quiet span{font-size:.67rem}.planner{padding:14px 12px;gap:14px}.planner-top h2{font-size:22px}.planner label,.planner legend{font-size:.85rem}.segmented span{font-size:.82rem}.result-heading h2{font-size:23px}.result-heading p{font-size:.78rem}.footer-wordmark{font-size:15px}}
 @media(max-width:360px){.header-inner{padding:29px 12px 17px;gap:5px}.brand{font-size:34px}.brand-illustration{width:23%;min-width:60px;max-height:76px}.masthead-copy p{font-size:.78rem}.planner{padding:12px 10px}.segmented span{font-size:.75rem}.result-heading h2{font-size:21px}}
+
+
+/* V6 — Original display lettering: two-tone wordmark; Borot stays throughout the UI. */
+@font-face{font-family:"Yotzim Display";src:url("/fonts/yotzim-display.ttf") format("truetype");font-weight:800;font-style:normal;font-display:swap}
+.brand{font-family:"Yotzim Display","Borot","Assistant",Arial,sans-serif;font-weight:800;font-synthesis:none;font-size:clamp(70px,7.7vw,104px);line-height:1;letter-spacing:0;gap:0;align-items:baseline;white-space:nowrap}
+.brand span{transform:none;margin:0;display:inline-block}
+.brand .brand-first{color:var(--bone);margin-inline-end:.16em}
+.brand .brand-last{color:var(--vermilion)}
+.brand .brand-question{color:var(--bone);margin-inline-start:.045em}
+.masthead-copy p{margin-top:6px}
+@media(max-width:900px){.brand{font-size:clamp(46px,7.8vw,75px)}}
+@media(max-width:600px){.brand{font-size:clamp(30px,10.5vw,53px)}.masthead-copy p{margin-top:4px}}
+@media(max-width:360px){.brand{font-size:clamp(27px,10.3vw,37px)}}

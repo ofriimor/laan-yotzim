@@ -34,3 +34,11 @@ The user supplied a palette reference and a screenshot of the Jolene bakery desi
 User feedback supersedes the first v4 hierarchy: the entire page is now Bottle Green, not Bone. Bone is used for wordmark, text and compact field/action surfaces; Vermilion for the question mark and primary action. The earlier illustration is displayed as a monochrome cream ink silhouette by a CSS mask; the image is not a venue photo. A detail dialog remains bone for a printed-menu contrast.
 
 The user explicitly requested the Borot typeface. Reuse the exact six font assets from their [el-borot-hamayim project](https://github.com/ofriimor/el-borot-hamayim/tree/main/public/fonts), including its original numerals and Montserrat OFL license. Source details are documented in [the original font build script](https://github.com/ofriimor/el-borot-hamayim/blob/main/scripts/font/build.py). Assistant is the fallback for non-Hebrew glyphs. No new font design was approximated. The old Amatic files remain in repository history, not in the new build.
+
+## v6: original carved display lettering
+
+The user's new typography reference inspired a custom compact wordmark face. New silhouettes are independently drawn in `scripts/build-wordmark.py` and compiled into `fonts/yotzim-display.ttf`; no font file or outlines were extracted from the reference site. It is a wordmark subset, not a complete Hebrew family. Use Yotzim Display only on the big masthead: cream **לאן**, vermilion **יוצאים**, cream question mark. Borot still handles all UI text. The original cream cup/cocktail illustration and green canvas stay unchanged.
+
+## v7: editorial search-first entrance
+
+User supplied two product landing-page references for scale and overlapping photography. The original identity now uses an oversized two-line cream/red wordmark and a generated transparent editorial photograph of a coupe and espresso cup. The green canvas remains dominant. A single cream text composer and explicit location controls form the primary user journey; the manual form is collapsed. After searching the title compacts and the result list becomes the focus. No reference site's interface, logo, or photograph is copied. The custom font subset is unchanged and Borot remains the body font.
