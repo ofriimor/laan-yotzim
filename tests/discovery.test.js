@@ -13,3 +13,14 @@ test('combines queries, rejects unrated/no-photo/non-venues, and uses actual rou
 test('same business name only dedupes nearby copies, never city, language or population',()=>{const a={id:'1',name:'Zezo Net',lat:32.3,lng:34.9,reviews:0},b={...a,id:'2',name:'Zezo net'},c={...b,id:'3',lng:35};assert.equal(dedupe([a,b,c]).length,2)});
 test('open on arrival is distinct from staying open the whole visit',()=>{const p={source:'OpenStreetMap',rawHours:'Th 18:00-23:00',drives:[{minutes:10,km:4}]};const r=applyVisit(p,{...s,departure:'2026-12-31T20:30:00Z'});assert.equal(r.arrivalStatus,true);assert.equal(r.visitStatus,false)});
 test('photo signatures expire, reject tampering and cannot authorize other photos',()=>{const n='places/a/photos/b',now=1_800_000_000_000,exp=String(now+1_000),t=photoToken(n,exp,'test');assert.ok(validPhotoToken(n,exp,t,'test',now));assert.equal(validPhotoToken(n,exp,t,'test',now+2000),false);assert.equal(validPhotoToken(n+'x',exp,t,'test',now),false)});
+
+test('validated preference keywords reach text search, with no raw request forwarded',()=>{
+ const q=discoveryRequests({...s,vibe:'cocktails'});assert.match(q[1].body.textQuery,/קוקטיילים/);
+ assert.doesNotMatch(discoveryRequests({...s,vibe:'untrusted prompt'})[1].body.textQuery,/untrusted/);
+});
+test('opening hours and reservation acceptance are not availability',async()=>{
+ const {googleVenue}=await import('../lib/places.js');
+ const p=googleVenue({...place('x','Example','bar'),websiteUri:'https://ontopo.com/he/venue/example',nationalPhoneNumber:'09-1234567',reservable:true,regularOpeningHours:{periods:[{open:{day:4,hour:18},close:{day:4,hour:23}}]}},'bar');
+ assert.equal(p.bookingProvider,'Ontopo');assert.equal(p.phone,'091234567');assert.equal(p.reservable,true);assert.equal(p.availableSlots,undefined);
+ const v=applyVisit({...p,drives:[{minutes:10,km:3}]},{...s,departure:'2026-12-31T18:00:00Z'});assert.equal(v.closesAtLocal,'23:00');
+});

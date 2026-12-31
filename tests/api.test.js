@@ -20,3 +20,11 @@ test('production returns explicit setup error rather than unrated map results',a
  const g=process.env.GOOGLE_MAPS_API_KEY,f=process.env.ALLOW_OPEN_DATA_FALLBACK;delete process.env.GOOGLE_MAPS_API_KEY;delete process.env.ALLOW_OPEN_DATA_FALLBACK;
  try{const r=res();await handler({method:'POST',headers:{'x-forwarded-for':'test-config'},body:{lat:32,lng:34,minutes:30,kind:'bar'}},r);assert.equal(r.code,503);assert.equal(r.body.code,'PLACES_NOT_CONFIGURED')}finally{if(g)process.env.GOOGLE_MAPS_API_KEY=g;if(f)process.env.ALLOW_OPEN_DATA_FALLBACK=f}
 });
+
+test('Google Maps accepts the Vercel alias and prefers the canonical name', async()=>{
+ const {googleMapsKey}=await import('../lib/config.js');
+ assert.equal(googleMapsKey({GOOGLE_MAPS_API_KEY_VARIABLE:' alias '}),'alias');
+ assert.equal(googleMapsKey({GOOGLE_MAPS_API_KEY:'main',GOOGLE_MAPS_API_KEY_VARIABLE:'alias'}),'main');
+ assert.equal(googleMapsKey({GOOGLE_MAPS_API_KEY:' ',GOOGLE_MAPS_API_KEY_VARIABLE:'alias'}),'alias');
+ assert.equal(googleMapsKey({}),null);
+});

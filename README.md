@@ -112,3 +112,6 @@ Discovery issues three bounded searches per selected category (nearby popularity
 `npm test` runs the deterministic provider-contract and intent tests. For a metered live verification using the **public centre of Beit Yitzhak**, run `node scripts/production-smoke.js` (override `SMOKE_BASE_URL` for preview). It verifies actual Gemini parsing, search quality, time limit, rating, open-on-arrival, and one real photo. A missing key deliberately fails this check; passing mocks do not prove API connectivity.
 
 Optional local browser smoke test: install Playwright in a temporary development environment, start `PORT=3077 node server.js`, then run `node tests/mobile-smoke.cjs`. It can use a local Chromium binary via `CHROMIUM_PATH`; `TEST_URL` overrides the local URL. It exercises 320/375/390/430px and desktop, uses only synthetic venue cards and public town-centre test coordinates, checks no overflow or title/art overlap, image loading, location, rating order and detail opening. Physical Safari/iOS verification remains separate.
+
+### Environment alias and visual refresh
+The server accepts either `GOOGLE_MAPS_API_KEY` or `GOOGLE_MAPS_API_KEY_VARIABLE` (canonical name takes precedence), including the signed photo endpoint. Always keep the value server-side.
