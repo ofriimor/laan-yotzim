@@ -75,3 +75,7 @@ The page now uses an application shell, compact filter sidebar, list with divide
 ## Naïve brand identity (v4)
 
 The latest visual direction follows the user's supplied color palette (#0F372B, #EFE7DA, #E8392B) and references Naïve hospitality design: slightly crooked handwritten titles, restrained flat color and original spot illustration. See [active brand direction and research](design-system/laan-yotzim/pages/naive-brand.md). Fonts are self-hosted, with OFL licenses in `fonts/`. The decorative `cheers.webp` is an original generated brand illustration, not a venue image; venue photography remains source-attributed. No changes to discovery or provider logic were required.
+
+### V5 visual direction
+
+In response to Ofri's feedback, Bottle Green (#0F372B) is the site-wide background and the exact Borot typeface from her `el-borot-hamayim` project is used, including the original three weights and numerical font files. Montserrat's OFL is retained for the numeral assets. The existing open-source Assistant font is used as a fallback. Bone and Vermilion are the foreground/interaction colors. No discovery logic changed.

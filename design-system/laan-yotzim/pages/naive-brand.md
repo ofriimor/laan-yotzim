@@ -28,3 +28,9 @@ The user supplied a palette reference and a screenshot of the Jolene bakery desi
 - Wide horizontal search area under the wordmark, vivid bottle-green surface, sharp edges and simple controls; mobile stacks the same form.
 - Cream two-column listings with thin separators; optional provider-attributed venue images only. No faux venue images or skeleton placeholders.
 - Retain functional discovery, arrival-aware hours, midpoint search, local favorites, surprise and external links. The v3 generated master remains in the repository as provenance, but this file supersedes its prior palette and app-shell layout in response to explicit user feedback.
+
+## v5: user-directed bottle-green canvas + Borot
+
+User feedback supersedes the first v4 hierarchy: the entire page is now Bottle Green, not Bone. Bone is used for wordmark, text and compact field/action surfaces; Vermilion for the question mark and primary action. The earlier illustration is displayed as a monochrome cream ink silhouette by a CSS mask; the image is not a venue photo. A detail dialog remains bone for a printed-menu contrast.
+
+The user explicitly requested the Borot typeface. Reuse the exact six font assets from their [el-borot-hamayim project](https://github.com/ofriimor/el-borot-hamayim/tree/main/public/fonts), including its original numerals and Montserrat OFL license. Source details are documented in [the original font build script](https://github.com/ofriimor/el-borot-hamayim/blob/main/scripts/font/build.py). Assistant is the fallback for non-Hebrew glyphs. No new font design was approximated. The old Amatic files remain in repository history, not in the new build.
