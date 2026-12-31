@@ -71,3 +71,7 @@ python scripts/search.py "venue directory listing map search" --design-system -p
 ```
 
 The page now uses an application shell, compact filter sidebar, list with dividers, and native details dialog. The prior generated atmospheric hero is removed entirely. In the OSM fallback, a photo is shown only for an explicitly venue-linked Wikimedia Commons file with a supported license and attribution verified via Commons imageinfo; absence/failure does not affect place search. Photos remain subject to availability. The Google photo path remains supported.
+
+## Naïve brand identity (v4)
+
+The latest visual direction follows the user's supplied color palette (#0F372B, #EFE7DA, #E8392B) and references Naïve hospitality design: slightly crooked handwritten titles, restrained flat color and original spot illustration. See [active brand direction and research](design-system/laan-yotzim/pages/naive-brand.md). Fonts are self-hosted, with OFL licenses in `fonts/`. The decorative `cheers.webp` is an original generated brand illustration, not a venue image; venue photography remains source-attributed. No changes to discovery or provider logic were required.
