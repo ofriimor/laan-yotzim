@@ -12,8 +12,20 @@ const prompts={bar:'למשל, בר יין פתוח הערב עד חצי שעה �
 const choice=()=>document.querySelector('input[name=kind]:checked')?.value||'all';
 for(const radio of document.querySelectorAll('[name=kind]'))radio.addEventListener('change',()=>{
  $('query').placeholder=prompts[radio.value];$('heroArt').dataset.choice=radio.value;
+ for(const drink of document.querySelectorAll('.drink[data-kind]'))drink.setAttribute('aria-pressed',String(drink.dataset.kind===radio.value));
  $('locationInfo').textContent='';
 });
+// The photographic hero doubles as the choice control. Both entry points share the same state.
+for(const drink of document.querySelectorAll('.drink[data-kind]'))drink.addEventListener('click',()=>{
+ const radio=document.querySelector('input[name=kind][value="'+drink.dataset.kind+'"]');
+ if(radio&&!radio.checked){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}
+ else if(radio){radio.checked=false;$('heroArt').dataset.choice='all';$('query').placeholder='בר יין פתוח הערב, עד חצי שעה נסיעה…';drink.setAttribute('aria-pressed','false');}
+});
+const heroStage=document.querySelector('.hero-stage'),heroArt=$('heroArt');
+if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ heroStage.addEventListener('pointermove',e=>{const r=heroStage.getBoundingClientRect();heroArt.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5)*16+'px');heroArt.style.setProperty('--my',((e.clientY-r.top)/r.height-.5)*12+'px')},{passive:true});
+ heroStage.addEventListener('pointerleave',()=>{heroArt.style.setProperty('--mx','0px');heroArt.style.setProperty('--my','0px')});
+}
 $('query').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('searchForm').requestSubmit()}});
 let locating=false,pendingSearch=false,noticeTimer;
 function hideLocationNotice(){clearTimeout(noticeTimer);$('locationNotice').hidden=true;}

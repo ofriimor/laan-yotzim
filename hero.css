@@ -300,3 +300,84 @@ dialog[open]{animation:sheet-in .45s var(--glass-spring) both}
 
 .venue-photo-credit{position:absolute;bottom:0;right:0;max-width:100%;padding:3px 8px;background:#102d23df;color:#f6f0e5;font-size:10px;line-height:1.4;z-index:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:8px 0 0 0}
 .venue-photo-credit a{color:inherit;text-decoration:underline}
+
+/* V10 — café-print identity. Checker paper, real cutouts, one composer.
+   The branded hero is itself an interactive graphic; no ring or nested glass trays. */
+body{background:#0f372b}
+body::before{height:100%;background:repeating-conic-gradient(from 0deg,#ffffff05 0 25%,transparent 0 50%) 0 0 / 116px 116px;opacity:1}
+.hero-stage{isolation:isolate;grid-template-columns:minmax(0,2.1fr) minmax(0,1.05fr);min-height:clamp(310px,37vw,470px);margin-block:0 30px}
+.hero-art{--mx:0px;--my:0px;pointer-events:auto;overflow:visible;isolation:isolate;z-index:1;min-height:clamp(300px,37vw,450px)}
+.hero-art::before{display:none!important;content:none!important}
+.hero-stage::before{content:"";position:absolute;top:12%;left:0;width:25%;height:52%;z-index:-1;background:repeating-conic-gradient(#e8dcc51b 0 25%,#0f372b00 0 50%) 0 0/62px 62px;mask-image:linear-gradient(110deg,#0008,transparent 85%);pointer-events:none}
+.drink{padding:0;background:transparent;border:0;border-radius:0;pointer-events:auto;touch-action:manipulation;cursor:pointer;transition:transform .95s cubic-bezier(.16,1,.3,1),filter .6s,opacity .6s;transform-origin:50% 65%;outline-offset:2px}
+.drink:focus-visible{outline:2px solid #efe7da;outline-offset:4px;border-radius:12px}
+.drink img{filter:drop-shadow(5px 18px 13px #001a1370);pointer-events:none}
+.drink-cocktail{left:0;top:-3%;width:76%;height:98%;transform:translate(var(--mx),var(--my)) rotate(-10deg)}
+.drink-espresso{right:-1%;bottom:-2%;width:76%;height:57%;transform:translate(calc(var(--mx)*-.7),calc(var(--my)*-.7)) rotate(5deg)}
+.drink-cocktail img{animation:cocktail-stage 1.8s cubic-bezier(.16,1,.3,1) both}
+.drink-espresso img{animation:coffee-stage 1.7s cubic-bezier(.16,1,.3,1) .07s both}
+@keyframes cocktail-stage{0%{opacity:0;transform:translate3d(-40%,15%,0) rotate(-24deg) scale(.7)}28%{opacity:1}52%{transform:translate3d(6%,-2%,0) rotate(7deg) scale(1.04)}71%{transform:translate3d(-2%,1%,0) rotate(-2deg) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes coffee-stage{0%{opacity:0;transform:translate3d(45%,30%,0) rotate(25deg) scale(.68)}30%{opacity:1}50%{transform:translate3d(-8%,-5%,0) rotate(-7deg) scale(1.08)}75%{transform:translate3d(2%,1%,0) rotate(2deg) scale(.99)}100%{opacity:1;transform:none}}
+.hero-art[data-choice=bar] .drink-cocktail{transform:translate(calc(var(--mx) + 8%),calc(var(--my) - 1%)) rotate(-3deg) scale(1.1);z-index:3}
+.hero-art[data-choice=bar] .drink-espresso{transform:translate(calc(var(--mx)*-.7 - 6%),calc(var(--my)*-.7 + 4%)) rotate(9deg) scale(.88);opacity:.86;z-index:2}
+.hero-art[data-choice=cafe] .drink-cocktail{transform:translate(calc(var(--mx) - 10%),calc(var(--my) - 4%)) rotate(-15deg) scale(.83);opacity:.82;z-index:1}
+.hero-art[data-choice=cafe] .drink-espresso{transform:translate(calc(var(--mx)*-.7 - 9%),calc(var(--my)*-.7 - 18%)) rotate(-4deg) scale(1.2);z-index:3}
+@media(hover:hover){.drink:hover img{filter:drop-shadow(4px 19px 15px #001a1395) brightness(1.06)}}
+.drink:active img{transform:scale(.98)}
+/* Calm, warm single-surface search: text comes first, two unobtrusive inline options. */
+.search-composer{padding:0;border:0;box-shadow:none;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;width:min(100%,620px)}
+.prompt-box{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:17px 17px 12px;border:1px solid #ffffff38;border-radius:28px;background:#efe7da;color:#16382c;box-shadow:0 16px 50px #001e1755,inset 0 1px 0 #fff6;corner-shape:round}
+.prompt-box textarea{height:68px;min-height:52px;resize:none;flex:auto;padding:0 3px;line-height:1.55;font-family:Assistant,Arial,sans-serif;font-size:20px;font-weight:600;max-height:120px;color:#10382b}
+.prompt-box textarea::placeholder{color:#727b6b;font-weight:500}
+.prompt-box:focus-within{box-shadow:0 0 0 2px #f0dfbb80,0 14px 42px #001e1766}
+.composer-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding-top:4px}
+.choice-field{margin:0;flex:1;min-width:0}
+.kind-picker{display:flex;justify-content:flex-start;gap:10px;padding:0;background:none;border:0;box-shadow:none;width:max-content;max-width:100%;isolation:auto}
+.kind-picker::before{display:none!important}
+.kind-option{flex:0 0 auto;max-width:none}
+.kind-option span,.kind-option input:checked+span{min-height:44px;gap:6px;padding:0 11px;background:none;border:1px solid transparent;box-shadow:none;border-radius:14px;font-family:Assistant,Arial,sans-serif;color:#425449;font-weight:650;font-size:17px}
+.kind-option span svg{width:19px;height:19px}
+.kind-option input:checked+span{color:#16382c;background:#d5ddce;border-color:#c2d0bd;font-weight:750}
+.kind-option input:focus-visible+span{outline:2px solid #315e46}
+.kind-option:hover span{background:#e1dfd0;border-color:transparent}
+.prompt-submit{width:46px;height:46px;border-radius:16px;background:#123b2e;color:#fff8e9;box-shadow:0 3px 6px #123b2e19;transition:transform .35s var(--spring),background .2s;padding:0;position:relative}
+.prompt-submit:hover{background:#235541}
+.prompt-submit svg{width:23px;height:23px;stroke-width:2.1}
+.prompt-submit:active{transform:scale(.9)}
+.location-button{background:#0f372b77;border:0;box-shadow:none;color:#efe7da;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.location-button:hover,.location-button:active{background:#2a5848}
+.location-feedback{padding:3px 4px;background:#0f372bbd;border-radius:10px}
+.has-results .kind-option span{min-height:44px}
+.has-results .hero-stage::before,.has-results .hero-art{display:none}
+.has-results .prompt-box{border-radius:25px}
+.quiet-footer .maker-signature{opacity:.72}
+@media(max-width:900px){.hero-stage{min-height:300px}.hero-art{min-height:270px}}
+@media(max-width:600px){
+ .shell{padding:calc(58px + env(safe-area-inset-top,0px)) 14px 16px}
+ body::before{background-size:80px 80px}
+ .hero-stage{min-height:0;margin:4px 0 27px}
+ .giant-title{grid-template-rows:clamp(150px,49vw,251px) auto}
+ .hero-art{min-height:0;height:clamp(142px,47.5vw,242px);width:46%;top:0}
+ .hero-stage::before{width:46%;height:55%;top:4%;background-size:38px 38px;opacity:.86;mask-image:linear-gradient(100deg,#0009,transparent 100%)}
+ .drink-cocktail{left:0;top:-2%;height:100%;width:77%}
+ .drink-espresso{right:0;bottom:0;width:77%;height:56%}
+ .drink img{filter:drop-shadow(2px 8px 5px #001b127a)}
+ .hero-art[data-choice=bar] .drink-cocktail{transform:translate(5%,-1%) rotate(-4deg) scale(1.06)}
+ .hero-art[data-choice=bar] .drink-espresso{transform:translate(-3%,2%) rotate(8deg) scale(.9)}
+ .hero-art[data-choice=cafe] .drink-cocktail{transform:translate(-7%,-2%) rotate(-15deg) scale(.84)}
+ .hero-art[data-choice=cafe] .drink-espresso{transform:translate(-6%,-13%) rotate(-3deg) scale(1.16)}
+ .prompt-box{padding:14px 13px 11px;border-radius:26px}
+ .prompt-box textarea{font-size:18px;height:66px;padding:0 3px}
+ .kind-picker{gap:3px}
+ .kind-option span,.kind-option input:checked+span{padding:0 9px;font-size:16px;gap:5px}
+ .prompt-submit{width:44px;height:44px;border-radius:15px}
+}
+@media(max-width:350px){.hero-art{width:43%}.kind-option span,.kind-option input:checked+span{padding-inline:6px}.kind-picker{gap:0}}
+@media(prefers-reduced-motion:reduce){.drink,.drink img{animation:none!important;transition:none!important}.hero-art[data-choice] .drink{transform:none}.hero-art[data-choice=bar] .drink-espresso,.hero-art[data-choice=cafe] .drink-cocktail{opacity:1}}
+@media(prefers-reduced-transparency:reduce){.search-composer{background:none}.location-button{background:#0f372b;backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* Prevent transient entrance transforms from enlarging Safari's visual viewport. */
+html,body{max-width:100%;overflow-x:hidden}
+body:not(.has-results) .shell{display:flex;align-items:center}
+body:not(.has-results) .workspace{width:100%}
+@media(max-width:600px){body:not(.has-results) .shell{align-items:flex-start;padding-top:calc(clamp(58px,10dvh,86px) + env(safe-area-inset-top,0px))}}
+@media(prefers-contrast:more){body::before,.hero-stage::before{display:none}}

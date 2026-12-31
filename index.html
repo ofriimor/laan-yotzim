@@ -18,20 +18,24 @@
   <section class="hero" aria-label="חיפוש מקומות">
    <div class="hero-stage">
     <h1 class="giant-title" aria-label="לאן יוצאים?"><span class="hero-first">לאן</span><span class="hero-second">יוצאים<span class="hero-question">?</span></span></h1>
-    <div class="hero-art" aria-hidden="true" id="heroArt" data-choice="all">
-     <div class="drink drink-cocktail"><img src="/cocktail.webp" alt="" width="490" height="740" fetchpriority="high"></div>
-     <div class="drink drink-espresso"><img src="/espresso.webp" alt="" width="550" height="465" fetchpriority="high"></div>
+    <div class="hero-art" id="heroArt" data-choice="all" role="group" aria-label="בחירת סוג בילוי">
+     <button type="button" class="drink drink-cocktail" data-kind="bar" aria-label="בחירת בר" aria-pressed="false"><img src="/cocktail.webp" alt="" width="490" height="740" fetchpriority="high"></button>
+     <button type="button" class="drink drink-espresso" data-kind="cafe" aria-label="בחירת בית קפה" aria-pressed="false"><img src="/espresso.webp" alt="" width="550" height="465" fetchpriority="high"></button>
     </div>
    </div>
    <form class="search-composer" id="searchForm" novalidate>
+    <div class="prompt-box"><label class="sr-only" for="query">תיאור המקום המבוקש</label><textarea id="query" rows="2" maxlength="450" placeholder="בר יין פתוח הערב, עד חצי שעה נסיעה…" aria-describedby="promptHint"></textarea>
+     <div class="composer-tools">
     <fieldset class="choice-field">
      <legend id="choiceQuestion" class="sr-only">סוג מקום</legend>
      <div class="kind-picker" role="group" aria-labelledby="choiceQuestion">
-      <label class="kind-option"><input type="radio" name="kind" value="bar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16l-8 9-8-9Zm8 9v7m-5 0h10" stroke-linecap="round" stroke-linejoin="round"/></svg>בר</span></label>
-      <label class="kind-option"><input type="radio" name="kind" value="cafe"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 2v3m5-3v3" stroke-linecap="round" stroke-linejoin="round"/></svg>בית קפה</span></label>
+      <label class="kind-option"><input type="radio" name="kind" value="bar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h16l-8 9-8-9Zm8 9v7m-5 0h10" stroke-linecap="round" stroke-linejoin="round"/></svg>בר</span></label>
+      <label class="kind-option"><input type="radio" name="kind" value="cafe"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 2v3m5-3v3" stroke-linecap="round" stroke-linejoin="round"/></svg>בית קפה</span></label>
      </div>
     </fieldset>
-    <div class="prompt-box"><label class="sr-only" for="query">תיאור המקום המבוקש</label><textarea id="query" rows="2" maxlength="450" placeholder="בר יין פתוח הערב, עד חצי שעה נסיעה…" aria-describedby="promptHint"></textarea><button class="prompt-submit" id="find" type="submit" aria-label="חיפוש מקומות"><span class="sr-only">חיפוש מקומות</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+       <button class="prompt-submit" id="find" type="submit" aria-label="חיפוש מקומות"><span class="sr-only">חיפוש מקומות</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+     </div>
+    </div>
     <p id="promptHint" class="sr-only">אפשר לבחור סוג מקום או לכתוב סוג מקום, זמן נסיעה, שעה ודירוג מבוקש.</p>
     <p id="locationInfo" class="location-feedback" role="status" aria-live="polite"></p>
    </form>
