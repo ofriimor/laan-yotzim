@@ -28,3 +28,14 @@ test('Google Maps accepts the Vercel alias and prefers the canonical name', asyn
  assert.equal(googleMapsKey({GOOGLE_MAPS_API_KEY:' ',GOOGLE_MAPS_API_KEY_VARIABLE:'alias'}),'alias');
  assert.equal(googleMapsKey({}),null);
 });
+
+
+test('missing search photos are resolved with bounded Place Details IDs-only lookup',async()=>{
+ const original=globalThis.fetch,old=process.env.GOOGLE_MAPS_API_KEY;process.env.GOOGLE_MAPS_API_KEY='test-key';
+ let gotDetails=0;
+ globalThis.fetch=async(url,opts)=>({ok:true,json:async()=>{
+  if(url.includes('places:'))return {places:[{id:'venue-x',displayName:{text:'Mock Bar'},primaryType:'bar',location:{latitude:32.1,longitude:34.1},rating:4.8,userRatingCount:100,regularOpeningHours:{periods:[{open:{day:0,hour:0}}]}}],routingSummaries:[{legs:[{duration:'600s',distanceMeters:4000}]}]};
+  assert.match(url,/places\/venue-x$/);assert.equal(opts.headers['X-Goog-FieldMask'],'photos');gotDetails++;return {photos:[{name:'places/venue-x/photos/y',authorAttributions:[{displayName:'Photo author'}]}]};
+ }});
+ try{const r=res();await handler({method:'POST',headers:{'x-forwarded-for':'test-metadata'},body:{lat:32,lng:34,minutes:30,kind:'bar',openOnly:true}},r);assert.equal(r.code,200);assert.equal(gotDetails,1);assert.match(r.body.venues[0].photo.url,/token=/);assert.equal(r.body.venues[0].photo.credits[0].name,'Photo author')}finally{globalThis.fetch=original;if(old)process.env.GOOGLE_MAPS_API_KEY=old;else delete process.env.GOOGLE_MAPS_API_KEY}
+});

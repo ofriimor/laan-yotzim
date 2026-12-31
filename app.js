@@ -27,14 +27,7 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!matchMedia('(prefe
  heroStage.addEventListener('pointerleave',()=>{heroArt.style.setProperty('--mx','0px');heroArt.style.setProperty('--my','0px')});
 }
 $('query').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('searchForm').requestSubmit()}});
-let locating=false,pendingSearch=false,noticeTimer;
-function hideLocationNotice(){clearTimeout(noticeTimer);$('locationNotice').hidden=true;}
-function showLocationNotice(title,message,retry=true){
- clearTimeout(noticeTimer);$('locationNoticeTitle').textContent=title;$('locationNoticeText').textContent=message;$('locationRetry').hidden=!retry;$('locationNotice').hidden=false;
- if(!retry)noticeTimer=setTimeout(hideLocationNotice,2800);
-}
-$('locationDismiss').addEventListener('click',hideLocationNotice);
-$('locationRetry').addEventListener('click',()=>requestLocation());
+let locating=false,pendingSearch=false;
 function locationState(state){
  const button=$('locate');button.classList.toggle('is-located',state==='ready');button.dataset.state=state;
  button.setAttribute('aria-busy',String(state==='loading'));
@@ -44,18 +37,18 @@ function locationState(state){
 function requestLocation(automatic=false){
  if(locating)return;
  if(!navigator.geolocation){
-  if(!automatic||pendingSearch)showLocationNotice('המיקום לא זמין','נסי לפתוח בדפדפן שתומך באיתור מיקום.');
+  if(!automatic||pendingSearch)$('locationInfo').textContent='המיקום לא זמין בדפדפן הזה.';
   pendingSearch=false;return;
  }
- locating=true;hideLocationNotice();locationState('loading');
+ locating=true;locationState('loading');
  if(!automatic&&!pendingSearch)$('locationInfo').textContent=''; 
  navigator.geolocation.getCurrentPosition(p=>{
   locating=false;app.gps={name:'המיקום שלי',lat:p.coords.latitude,lng:p.coords.longitude,capturedAt:Date.now()};
-  locationState('ready');$('locationInfo').textContent='';if(!automatic&&!pendingSearch)showLocationNotice('מצאנו אותך','נחפש מקומות קרובים למיקום הנוכחי.',false);
+  locationState('ready');$('locationInfo').textContent='';
   if(pendingSearch){pendingSearch=false;$('searchForm').requestSubmit()}
  },error=>{
   const wasPending=pendingSearch;pendingSearch=false;locating=false;if(app.gps&&Date.now()-app.gps.capturedAt>5*60000)app.gps=null;locationState(app.gps?'ready':'idle');
-  if(!automatic||wasPending){$('locationInfo').textContent='';showLocationNotice('לא הצלחנו לאתר אותך',error.code===1?'אפשרי גישה למיקום בהגדרות הדפדפן, ואז נסי שוב.':'בדקי שהמיקום מופעל ונסי שוב.');}
+  if(!automatic||wasPending){$('locationInfo').textContent=error.code===1?'אפשרי גישה למיקום בהגדרות הדפדפן.':'לא הצלחנו לאתר את המיקום. נסי שוב.';}
  },{enableHighAccuracy:false,timeout:12000,maximumAge:120000});
 }
 $('locate').addEventListener('click',()=>requestLocation());
@@ -80,7 +73,7 @@ $('searchForm').addEventListener('submit',async e=>{
  const btn=$('find');btn.disabled=true;btn.classList.add('loading');btn.setAttribute('aria-label','מחפשים מקומות');
  $('locationInfo').textContent='';
  const showResults=()=>{$('resultSection').hidden=false;document.body.classList.add('has-results');$('resultTitle').textContent='רגע, מחפשים';$('resultSubtitle').textContent='';status('מחפשים מקומות','בודקים מקומות, זמני נסיעה ושעות פתיחה.')};
- if(!document.body.classList.contains('has-results')&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{const transition=document.startViewTransition(showResults);await transition.updateCallbackDone}catch{showResults()}}else showResults();
+ showResults();
  try{
   const pr=await fetch('/api/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q.slice(0,450)})}),parsed=await pr.json();
   if(!pr.ok)throw Error(parsed.error||'לא ניתן להבין את הבקשה.');
@@ -90,7 +83,7 @@ $('searchForm').addEventListener('submit',async e=>{
   const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)}),data=await r.json();if(!r.ok)throw Error(data.error||'לא ניתן לטעון מקומות.');
   app.venues=data.venues;app.source=data.source;app.trafficAware=data.trafficAware;app.routeTiming=data.routeTiming;app.loaded=true;app.active.departure=data.departure||intent.departure;
   $('attribution').replaceChildren();$('attribution').hidden=!data.venues.length;
-  if(data.source==='Google Maps')$('attribution').append(link('Google Maps','https://maps.google.com',''));
+  if(data.source==='Google Maps')$('attribution').append(link('Google Maps','https://maps.google.com',''),' · ',link('מידע על שימוש בנתונים','/privacy.html',''));
   else $('attribution').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright',''),' · ',link('OSRM','https://project-osrm.org',''));
   app.partial=!!data.partial;app.discovery=data.discovery;
   render();$('resultSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});

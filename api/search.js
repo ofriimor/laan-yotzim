@@ -35,6 +35,15 @@ export default async function handler(req,res){
   const list=result.list;
   const venues=list.map(p=>applyVisit(p,s)).filter(p=>p&&(!s.openOnly||p.arrivalStatus===true)).sort((a,b)=>(Number(b.arrivalStatus===true)-Number(a.arrivalStatus===true))||(s.secondOrigin?a.imbalance-b.imbalance:0)||(b.rating??0)-(a.rating??0)||b.reviews-a.reviews||a.minutes-b.minutes);
   if(!key)await enrichCommons(venues);
+  // Some search responses omit photo metadata; use bounded Place Details IDs-only
+  // requests for the first page rather than silently pretending a photo exists.
+  if(key){
+   const missing=venues.filter(v=>!v.photo&&/^[\w-]{1,200}$/.test(v.id)).slice(0,12);
+   await Promise.allSettled(missing.map(async v=>{
+    const p=await request('https://places.googleapis.com/v1/places/'+encodeURIComponent(v.id),{headers:{'X-Goog-Api-Key':key,'X-Goog-FieldMask':'photos'}},6500);
+    v.photo=googleVenue(p,v.kind).photo;
+   }));
+  }
   for(const venue of venues)delete venue.commonsFile;
   return json(res,200,{venues:key?venues.map(v=>signPhoto(v,key)):venues,source:key?'Google Maps':'OpenStreetMap + OSRM',trafficAware:!!key&&result.trafficAware!==false,routeSource:result.routeSource||(!key?'osrm':null),routeTiming:result.routeTiming||'departure',partial:result.partial,candidates:list.length,...(key&&!list.length?{discovery:result.diagnostics}:{}),unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});
  }catch(e){console.error('Search provider failed',e?.message);const denied=key&&[400,401,403,429].includes(e?.status)&&['places','routes'].includes(e?.provider);return json(res,503,{error:denied?'החיבור ל-Google עדיין לא זמין. בדקו את הפעלת ממשק '+(e.provider==='places'?'Places':'Routes')+' והגדרות המפתח והמכסות.':'מקור המידע לא זמין כרגע. נסו שוב בעוד רגע.',...(denied?{code:e.provider.toUpperCase()+'_HTTP_'+e.status}:{}),source:key?'Google Maps':'OpenStreetMap + OSRM'});}
