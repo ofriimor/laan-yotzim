@@ -46,3 +46,18 @@ Unit and integration tests mock external provider responses; they do not imply t
 ## Credits and policies
 
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [OSRM](https://project-osrm.org/) · [Google Places API](https://developers.google.com/maps/documentation/places/web-service/overview) · [Google Maps data policies](https://developers.google.com/maps/documentation/places/web-service/policies)
+
+## Evening planner (v2)
+
+- Arrival-aware opening hours: departure + route duration, followed by the selected stay (30–180 minutes), including crossing midnight in Asia/Jerusalem. Unsupported OSM syntax is deliberately unknown, not treated as open. Google current hours take precedence over regular hours. Published opening hours may differ from actual operation.
+- Meet halfway: both driving routes must independently satisfy the travel limit. Candidates are drawn around the geographic midpoint, with results sorted by the difference between the two driving durations; this is a shortlist, not an exhaustive or mathematically optimal midpoint search.
+- Atmosphere, price, and rating filters use provider fields/tags only. Unknown data is excluded if a strict filter is selected. "Surprise me" chooses among the first eight eligible venues with published hours covering the planned visit.
+- Direct menu and booking links are shown when provided. If an Ontopo URL is missing, the app links to a venue-specific Ontopo web search; no reservation or live table availability is verified.
+- OSM/OSRM remains the default with no key. Google Places/Routes can be enabled server-side via `GOOGLE_MAPS_API_KEY`; it is not committed or exposed to the client. The open data route estimate does not account for traffic or future departure time. Google fields and route queries can incur API charges.
+- Design: responsive, accessible RTL with dark mode and system type; editorial photograph generated for atmosphere only (not a real venue photo).
+
+### Design references
+- [Apple design skill](https://github.com/BDEfvox/apple-design-skill)
+- [Refactoring UI skill](https://github.com/jaywilburn/refactoring-ui-skill)
+- [Anthropic frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
+- [UI UX Pro Max design rules](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)

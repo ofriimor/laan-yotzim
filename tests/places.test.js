@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {osmOpen,normalizeSearch,googleVenue,dedupe,rank,osmVenue} from '../lib/places.js';
 test('validates coordinates and supported filters',()=>{
- assert.deepEqual(normalizeSearch({lat:32,lng:34,kind:'all',minutes:30}),{lat:32,lng:34,kind:'all',minutes:30});
+ const s=normalizeSearch({lat:32,lng:34,kind:'all',minutes:30});assert.equal(s.stay,60);assert.equal(s.secondOrigin,null);assert.equal(s.minutes,30);
  for(const bad of [{lat:999},{lng:NaN},{kind:'x'},{minutes:300},{lat:'32'}])assert.throws(()=>normalizeSearch({lat:32,lng:34,kind:'all',minutes:30,...bad}));
 });
 test('conservative opening hours in Israel, including overnight and unknown rules',()=>{
@@ -18,4 +18,28 @@ test('deduplicates and uses review-count-weighted ratings',()=>{
  const a=googleVenue({id:'1',displayName:{text:'Test'},location:{latitude:32,longitude:34},rating:5,userRatingCount:1},'bar');
  const b={...a,id:'2',rating:4.7,reviews:500};
  assert.equal(dedupe([a,a,b]).length,2);assert.ok(rank(b)>rank(a));
+});
+import {visitOpen,applyVisit} from '../lib/places.js';
+test('checks the complete visit, including closing time and midnight',()=>{
+ const v={source:'OpenStreetMap',rawHours:'Th 18:00-03:00'};
+ assert.equal(visitOpen(v,new Date('2026-12-31T21:30:00Z'),180),true);
+ assert.equal(visitOpen(v,new Date('2027-01-01T00:30:00Z'),60),false);
+ assert.equal(visitOpen({...v,rawHours:'Th 18:00-03:00; PH off'},new Date('2026-12-31T21:30:00Z'),30),null);
+});
+test('meeting search requires both drives inside the travel limit and uses later arrival',()=>{
+ const s={minutes:30,stay:60,departure:'2026-12-31T17:00:00Z',secondOrigin:{lat:32,lng:35}};
+ const p={source:'OpenStreetMap',rawHours:'Th 18:00-21:00',drives:[{minutes:10,km:5},{minutes:20,km:9}]};
+ const result=applyVisit(p,s);assert.equal(result.minutes,20);assert.equal(result.imbalance,10);assert.equal(result.arrivalAt,'2026-12-31T17:20:00.000Z');assert.equal(result.visitStatus,true);
+ assert.equal(applyVisit({...p,drives:[p.drives[0],{minutes:31}]},s),null);assert.equal(applyVisit({...p,drives:[p.drives[0],null]},s),null);
+});
+test('Google current periods override typical opening hours',()=>{
+ const v={source:'Google Maps',currentPeriods:[{open:{day:4,hour:18},close:{day:4,hour:20}}],regularPeriods:[{open:{day:0,hour:0}}]};
+ assert.equal(visitOpen(v,new Date('2026-12-31T17:30:00Z'),60),false);
+ assert.equal(visitOpen(v,new Date('2026-12-31T16:30:00Z'),60),true);
+});
+test('validates departure, second origin and stay',()=>{
+ const s={lat:32,lng:34,minutes:30,kind:'bar'},now=new Date('2026-12-31T17:00:00Z');
+ assert.throws(()=>normalizeSearch({...s,departure:'2027-01-10T17:00:00Z'},now));
+ assert.throws(()=>normalizeSearch({...s,secondOrigin:{lat:100,lng:34}},now));
+ assert.throws(()=>normalizeSearch({...s,stay:999},now));
 });
