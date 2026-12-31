@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f4eb"><meta name="description" content="מצאו ברים ובתי קפה לפי זמן נסיעה, שעות פתיחה ודירוגים.">
+<title>לאן יוצאים? — מקומות שווים בדרך</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/icon.png" type="image/png">
+</head>
+<body>
+<header class="header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="לאן יוצאים — דף הבית"><span class="brand-mark" aria-hidden="true">↗</span><span>לאן יוצאים<span class="accent">?</span></span></a>
+  <button id="privacy" class="quiet-button" type="button">פרטיות ומידע</button>
+</div></header>
+<main class="shell">
+  <section class="intro">
+    <div class="headline"><span class="eyebrow" id="greeting">קפה או דרינק?</span><h1>לאן<br><span>יוצאים?</span></h1><p>ברים ובתי קפה ששווה לצאת בשבילם.</p></div>
+    <div class="search-panel">
+      <form id="searchForm">
+        <div class="field-heading"><label for="city">מאיפה יוצאים?</label><button id="locate" type="button" class="location-link"><span aria-hidden="true">⊙</span> המיקום שלי</button></div>
+        <select id="city" required aria-describedby="locationInfo"><option value="">לבחור עיר או להשתמש במיקום שלי</option></select>
+        <p class="field-note" id="locationInfo" aria-live="polite"></p>
+        <fieldset><legend>מה בא לנו?</legend><div class="segmented types">
+          <label><input name="kind" type="radio" value="all" checked><span>הכל</span></label>
+          <label><input name="kind" type="radio" value="bar"><span>ברים</span></label>
+          <label><input name="kind" type="radio" value="cafe"><span>בתי קפה</span></label>
+        </div></fieldset>
+        <fieldset><legend>עד כמה רחוק נוסעים?</legend><div class="segmented times">
+          <label><input name="minutes" type="radio" value="15"><span>15 דק׳</span></label>
+          <label><input name="minutes" type="radio" value="30" checked><span>30 דק׳</span></label>
+          <label><input name="minutes" type="radio" value="45"><span>45 דק׳</span></label>
+          <label><input name="minutes" type="radio" value="60"><span>שעה</span></label>
+          <label><input name="minutes" type="radio" value="90"><span>90 דק׳</span></label>
+        </div></fieldset>
+        <button class="find-button" id="find" type="submit">למצוא מקום <span aria-hidden="true">↙</span></button>
+      </form>
+    </div>
+  </section>
+  <section class="results" id="resultSection" aria-labelledby="resultTitle">
+    <div class="results-header"><div><h2 id="resultTitle">המקומות בסביבה שלך</h2><p id="resultSubtitle">לבחור נקודת יציאה ולגלות לאן שווה לנסוע.</p></div><span class="live-label" id="providerBadge" hidden></span></div>
+    <div class="filters" id="filters" hidden>
+      <label class="check-chip"><input id="openOnly" type="checkbox" checked><span><i class="dot"></i> פתוח עכשיו</span></label>
+      <label class="check-chip" id="ratedWrap"><input id="rated" type="checkbox"><span>★ 4.0 ומעלה</span></label>
+      <label class="check-chip"><input id="savedOnly" type="checkbox"><span>♡ שמורים</span></label>
+      <label class="sort"><span>מיון</span><select id="sort"><option value="quality">מומלצים</option><option value="distance">זמן נסיעה</option><option value="rating">דירוג</option></select></label>
+    </div>
+    <div id="status" role="status" aria-live="polite" class="status initial"><span class="status-symbol" aria-hidden="true">↗</span><p>עדיין לא בוצע חיפוש.</p><small>בחרו נקודת יציאה כדי להתחיל.</small></div>
+    <div class="cards" id="cards"></div>
+    <div class="more-wrap" hidden id="moreWrap"><button class="outline" id="more">עוד מקומות</button></div>
+    <p class="attribution" id="attribution" hidden></p>
+  </section>
+</main>
+<footer class="footer"><span>לאן יוצאים?</span><span>כדאי לוודא שעות מול המקום לפני היציאה.</span></footer>
+<dialog id="detail" aria-labelledby="detailName"><div id="detailContent"></div></dialog>
+<dialog id="privacyDialog" aria-labelledby="privacyTitle"><div class="detail-body">
+<button class="close" id="closePrivacy" aria-label="סגירה">×</button><h2 id="privacyTitle">פרטיות ומקורות</h2>
+<p>המיקום משמש לחיפוש בלבד ונשלח לספקי המידע והמסלולים לאחר לחיצה על ״למצוא מקום״. אין חשבון משתמש. שמירה מקומית בדפדפן של מזהי מקומות בלבד.</p>
+<p>כאשר מחובר Google Maps, התוצאות כוללות נתוני מקומות, דירוגים, שעות ותמונות בהתאם לזמינות. במצב נתונים פתוחים נעשה שימוש ב־OpenStreetMap ו־OSRM, ללא דירוגים או תנועה בזמן אמת. לא מוצגים דירוגים, תמונות או זמני נסיעה מומצאים.</p>
+<p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">מדיניות הפרטיות של Google</a> · <a href="https://www.google.com/intl/he/help/terms_maps/" target="_blank" rel="noopener">תנאי Google Maps</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+</div></dialog>
+<script src="/app.js" type="module"></script>
+</body></html>
