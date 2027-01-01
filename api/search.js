@@ -2,6 +2,7 @@ import {googleMapsKey} from '../lib/config.js';
 import {enrichCommons} from '../lib/commons.js';
 import {searchGoogle} from '../lib/google.js';
 import {signPhoto} from '../lib/photo-token.js';
+import {websiteToken} from '../lib/venue-token.js';
 import {normalizeSearch,googleVenue,osmVenue,dedupe,distance,applyVisit} from '../lib/places.js';
 const json=(res,status,data)=>{res.setHeader('Cache-Control','no-store');return res.status(status).json(data)};
 const limits=new Map();
@@ -37,14 +38,16 @@ export default async function handler(req,res){
   if(!key)await enrichCommons(venues);
   // Some search responses omit photo metadata; use bounded Place Details IDs-only
   // requests for the first page rather than silently pretending a photo exists.
+  let photoDetails=null;
   if(key){
    const missing=venues.filter(v=>!v.photo&&/^[\w-]{1,200}$/.test(v.id)).slice(0,12);
-   await Promise.allSettled(missing.map(async v=>{
+   const found=await Promise.allSettled(missing.map(async v=>{
     const p=await request('https://places.googleapis.com/v1/places/'+encodeURIComponent(v.id),{headers:{'X-Goog-Api-Key':key,'X-Goog-FieldMask':'photos'}},6500);
-    v.photo=googleVenue(p,v.kind).photo;
+    v.photo=googleVenue(p,v.kind).photo;return !!v.photo;
    }));
+   photoDetails={requested:missing.length,found:found.filter(r=>r.status==='fulfilled'&&r.value).length,empty:found.filter(r=>r.status==='fulfilled'&&!r.value).length,failed:found.filter(r=>r.status==='rejected').length};
   }
   for(const venue of venues)delete venue.commonsFile;
-  return json(res,200,{venues:key?venues.map(v=>signPhoto(v,key)):venues,source:key?'Google Maps':'OpenStreetMap + OSRM',trafficAware:!!key&&result.trafficAware!==false,routeSource:result.routeSource||(!key?'osrm':null),routeTiming:result.routeTiming||'departure',partial:result.partial,candidates:list.length,...(key&&!list.length?{discovery:result.diagnostics}:{}),unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});
+  return json(res,200,{venues:key?venues.map(v=>({...signPhoto(v,key),websiteLookup:v.website&&req.platform!=='cloudflare'?websiteToken(v.website,key):null})):venues,source:key?'Google Maps':'OpenStreetMap + OSRM',photoDetails,trafficAware:!!key&&result.trafficAware!==false,routeSource:result.routeSource||(!key?'osrm':null),routeTiming:result.routeTiming||'departure',partial:result.partial,candidates:list.length,...(key&&!list.length?{discovery:result.diagnostics}:{}),unrouted:list.filter(p=>!p.drives||p.drives.some(d=>!d)).length,updatedAt:new Date().toISOString(),departure:s.departure});
  }catch(e){console.error('Search provider failed',e?.message);const denied=key&&[400,401,403,429].includes(e?.status)&&['places','routes'].includes(e?.provider);return json(res,503,{error:denied?'החיבור ל-Google עדיין לא זמין. בדקו את הפעלת ממשק '+(e.provider==='places'?'Places':'Routes')+' והגדרות המפתח והמכסות.':'מקור המידע לא זמין כרגע. נסו שוב בעוד רגע.',...(denied?{code:e.provider.toUpperCase()+'_HTTP_'+e.status}:{}),source:key?'Google Maps':'OpenStreetMap + OSRM'});}
 }

@@ -33,3 +33,13 @@ test('only explicit named geographic exclusions, not population classifications'
  assert.deepEqual(excludeNamedAreas('בר עד שעה, בלי אזור נתניה, לא בעיר חדרה'),['נתניה','חדרה']);
  assert.deepEqual(excludeNamedAreas('בר בלי אזור כפרים ערביים'),[]);
 });
+
+
+test('opt-in Vercel gateway uses Gemini and structured output, no Maps secrets',async()=>{
+ const old={...process.env},fetch=globalThis.fetch;
+ delete process.env.GEMINI_API_KEY;process.env.ENABLE_VERCEL_AI_GATEWAY='true';process.env.AI_GATEWAY_API_KEY='gateway-test';
+ try{
+ globalThis.fetch=async(url,opts)=>{assert.equal(url,'https://ai-gateway.vercel.sh/v1/chat/completions');assert.equal(opts.headers.Authorization,'Bearer gateway-test');const b=JSON.parse(opts.body);assert.match(b.model,/^google\/gemini-/);assert.equal(b.response_format.type,'json_schema');return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({kind:'bar',minutes:20,stay:60,departure:'now',vibe:'all',budget:'all',minRating:4,maxKm:0,openOnly:true})}}]})}};
+ const r=response();await handler({method:'POST',headers:{'x-forwarded-for':'gateway-test'},body:{query:'בר פתוח'}},r);assert.equal(r.body.parser,'gemini');assert.equal(r.body.provider,'vercel-ai-gateway');
+ }finally{globalThis.fetch=fetch;for(const k of ['GEMINI_API_KEY','ENABLE_VERCEL_AI_GATEWAY','AI_GATEWAY_API_KEY']){if(old[k]!==undefined)process.env[k]=old[k];else delete process.env[k]}}
+});
